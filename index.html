@@ -27,89 +27,96 @@
     <aside class="sidebar" id="sidebar">
         <div class="brand-header">
             <div class="brand-title">
-                <i class="fa-solid fa-atom" style="color:var(--accent-cyan);"></i>
+                <i class="fa-solid fa-atom"></i>
                 <span>KJRSEVA AI</span>
             </div>
-            <span class="brand-pill" id="appModeBadge">v4.0.0</span>
+            <span class="brand-pill" id="appModeBadge">v4.2.0</span>
         </div>
 
         <div class="sidebar-actions">
-            <!-- CHATGPT VOICE CALL BUTTON -->
-            <button class="btn-voice-call-trigger" onclick="startVoiceCallMode()">
-                <div class="pulse-orb-icon"></div>
-                <span>Start Live Voice Call</span>
-            </button>
-            <button class="btn-subagent-trigger" onclick="openSubAgentModal()">
-                <i class="fa-solid fa-diagram-project"></i>
-                <span>Auto Sub-Agents</span>
-            </button>
-            <button class="btn-scholarship-trigger" onclick="openScholarshipModal()">
-                <i class="fa-solid fa-graduation-cap"></i>
-                <span>Odisha Scholarship Prep</span>
-            </button>
             <button class="btn-new-chat" onclick="startNewChat()">
                 <i class="fa-solid fa-plus"></i>
-                <span>New Conversation</span>
+                <span>New Chat</span>
             </button>
+            <nav class="sidebar-nav" aria-label="Workspace Tools">
+                <button class="nav-row-btn nav-voice" onclick="startVoiceCallMode()">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>Voice Call</span>
+                </button>
+                <button class="nav-row-btn" onclick="openHelpdeskModal()">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Support Inbox</span>
+                </button>
+                <button class="nav-row-btn" onclick="openScholarshipModal()">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Scholarship Prep</span>
+                </button>
+                <button class="nav-row-btn" onclick="openSubAgentModal()">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>Auto Sub-Agents</span>
+                </button>
+            </nav>
         </div>
 
-        <!-- SPECIALIZED AGENTS -->
-        <div class="section-label">
-            <span>Autonomous Agents</span>
-            <span style="font-size:0.65rem;color:var(--accent-cyan);">Active (6)</span>
-        </div>
-        <div class="agents-list" id="agentsList">
-            <div class="agent-pill active" data-agent="kjr_copilot" onclick="switchAgent('kjr_copilot', this)">
-                <div class="agent-icon" style="background:#0284c7;color:#fff"><i class="fa-solid fa-bolt"></i></div>
-                <div><div>KJR Seva Master Copilot</div></div>
+        <!-- SPECIALIZED AGENTS (COLLAPSIBLE TO KEEP SIDEBAR SIMPLE) -->
+        <details class="sidebar-collapsible">
+            <summary class="section-label">
+                <span>AI Agents (6)</span>
+                <i class="fa-solid fa-chevron-down" style="font-size:0.62rem;"></i>
+            </summary>
+            <div class="agents-list" id="agentsList">
+                <div class="agent-pill active" data-agent="kjr_copilot" onclick="switchAgent('kjr_copilot', this)">
+                    <div class="agent-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <div><div>KJR Seva Master Copilot</div></div>
+                </div>
+                <div class="agent-pill" data-agent="deepseek_reasoner" onclick="switchAgent('deepseek_reasoner', this)">
+                    <div class="agent-icon"><i class="fa-solid fa-brain"></i></div>
+                    <div><div>DeepSeek R1 Reasoner</div></div>
+                </div>
+                <div class="agent-pill" data-agent="code_architect" onclick="switchAgent('code_architect', this)">
+                    <div class="agent-icon"><i class="fa-solid fa-code"></i></div>
+                    <div><div>Full-Stack Developer</div></div>
+                </div>
+                <div class="agent-pill" data-agent="doc_analyst" onclick="switchAgent('doc_analyst', this)">
+                    <div class="agent-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                    <div><div>Document & PDF Analyst</div></div>
+                </div>
+                <div class="agent-pill" data-agent="business_writer" onclick="switchAgent('business_writer', this)">
+                    <div class="agent-icon"><i class="fa-solid fa-pen-nib"></i></div>
+                    <div><div>Business & Notice Writer</div></div>
+                </div>
+                <div class="agent-pill" data-agent="translator" onclick="switchAgent('translator', this)">
+                    <div class="agent-icon"><i class="fa-solid fa-language"></i></div>
+                    <div><div>Odia & Multi-Lang Hub</div></div>
+                </div>
             </div>
-            <div class="agent-pill" data-agent="deepseek_reasoner" onclick="switchAgent('deepseek_reasoner', this)">
-                <div class="agent-icon" style="background:#8b5cf6;color:#fff"><i class="fa-solid fa-brain"></i></div>
-                <div><div>DeepSeek R1 Reasoner</div></div>
-            </div>
-            <div class="agent-pill" data-agent="code_architect" onclick="switchAgent('code_architect', this)">
-                <div class="agent-icon" style="background:#059669;color:#fff"><i class="fa-solid fa-code"></i></div>
-                <div><div>Full-Stack Developer</div></div>
-            </div>
-            <div class="agent-pill" data-agent="doc_analyst" onclick="switchAgent('doc_analyst', this)">
-                <div class="agent-icon" style="background:#d97706;color:#fff"><i class="fa-solid fa-file-invoice"></i></div>
-                <div><div>Document & PDF Analyst</div></div>
-            </div>
-            <div class="agent-pill" data-agent="business_writer" onclick="switchAgent('business_writer', this)">
-                <div class="agent-icon" style="background:#ea580c;color:#fff"><i class="fa-solid fa-pen-nib"></i></div>
-                <div><div>Business & Notice Writer</div></div>
-            </div>
-            <div class="agent-pill" data-agent="translator" onclick="switchAgent('translator', this)">
-                <div class="agent-icon" style="background:#db2777;color:#fff"><i class="fa-solid fa-language"></i></div>
-                <div><div>Odia & Multi-Lang Hub</div></div>
-            </div>
-        </div>
+        </details>
 
         <!-- RECENT SESSIONS -->
-        <div class="section-label" style="margin-top:14px;">Chat History</div>
+        <div class="section-label" style="margin-top:8px;">Recent Chats</div>
         <div class="history-list" id="historyList"></div>
 
-        <!-- FOOTER QUICK TOOLS -->
+        <!-- COMPACT FOOTER -->
         <div class="sidebar-footer">
             <button class="footer-action-btn" onclick="openGstCalculator()">
-                <span><i class="fa-solid fa-calculator" style="color:var(--accent-amber);margin-right:8px;"></i> GST & Profit Calculator</span>
-                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem;color:var(--text-muted)"></i>
+                <span><i class="fa-solid fa-calculator" style="margin-right:8px;"></i>GST Calculator</span>
             </button>
             <button class="footer-action-btn" onclick="openKeyModal()">
-                <span><i class="fa-solid fa-key" style="color:var(--accent-cyan);margin-right:8px;"></i> Free API Keys</span>
-                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem;color:var(--text-muted)"></i>
+                <span><i class="fa-solid fa-key" style="margin-right:8px;"></i>API Keys</span>
             </button>
-            <button class="footer-action-btn" id="btnCheckUpdates" onclick="checkForAppUpdates(true)">
-                <span><i class="fa-solid fa-rotate" style="color:#38bdf8;margin-right:8px;"></i> Check for Updates</span>
-                <span id="sidebarVersionTag" style="font-size:0.7rem;color:var(--accent-cyan);font-weight:700;">v4.0.0</span>
-            </button>
-            <button class="footer-action-btn" id="btnInstallPwa" onclick="triggerPwaInstall()" style="border-color:rgba(0,242,254,0.38);">
-                <span><i class="fa-solid fa-download" style="color:var(--accent-green);margin-right:8px;"></i> Install App (PC / Mobile)</span>
-                <i class="fa-solid fa-mobile-screen" style="font-size:0.75rem;color:var(--accent-cyan)"></i>
-            </button>
-            <button class="footer-action-btn" onclick="toggleCopilotMode()">
-                <span id="copilotModeLabel"><i class="fa-solid fa-columns" style="color:var(--accent-purple);margin-right:8px;"></i> Jarvis Copilot Dock</span>
-            </button>
+            <div class="footer-icon-row">
+                <button class="footer-mini-btn" id="btnCheckUpdates" onclick="checkForAppUpdates(true)" title="Check for Updates">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span id="sidebarVersionTag">v4.2.0</span>
+                </button>
+                <button class="footer-mini-btn" id="btnInstallPwa" onclick="triggerPwaInstall()" title="Install App">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Install</span>
+                </button>
+                <button class="footer-mini-btn" onclick="toggleCopilotMode()" title="Copilot Dock">
+                    <span id="copilotModeLabel"><i class="fa-solid fa-columns"></i> Dock</span>
+                </button>
+            </div>
         </div>
     </aside>
 
@@ -130,7 +137,7 @@
         <!-- TOPBAR -->
         <header class="chat-topbar">
             <div class="agent-badge-group">
-                <button class="top-btn mobile-hamburger-btn" title="Open Menu" onclick="toggleSidebar()">
+                <button class="top-btn sidebar-toggle-btn" title="Toggle Sidebar" onclick="toggleSidebar()">
                     <i class="fa-solid fa-bars"></i>
                 </button>
                 <div class="agent-avatar-large" id="currentAgentAvatar" style="background:#0284c7;color:#fff">
@@ -145,41 +152,34 @@
             <div class="topbar-controls">
                 <!-- MODEL SELECTOR -->
                 <div class="model-selector-wrap">
-                    <i class="fa-solid fa-microchip" style="color:var(--accent-cyan);font-size:0.85rem;"></i>
-                    <select id="modelSelector" onchange="onModelSelectionChange()">
-                        <optgroup label="🚀 Google Gemini (Latest Free-Tier)">
-                            <option value="gemini:gemini-helium" selected>[HELIUM ★ BEST] Gemini Helium (Faster + 40% Fewer Tokens)</option>
-                            <option value="gemini:gemini-4-hydrogen">[HYDROGEN] Gemini 4 Hydrogen (1M + Thinking)</option>
-                            <option value="gemini:gemini-3.8-flash">[GEMINI] Gemini 3.8 Flash (Multimodal)</option>
-                            <option value="gemini:gemini-3.5-flash-lite">[GEMINI] Gemini 3.5 Flash Lite (Ultra-Fast)</option>
+                    <select id="modelSelector" onchange="onModelSelectionChange()" aria-label="Select AI Model">
+                        <optgroup label="Google Gemini (Free Tier)">
+                            <option value="gemini:gemini-helium" selected>Gemini Helium ★</option>
+                            <option value="gemini:gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+                            <option value="gemini:gemini-3.8-flash">Gemini 3.8 Flash</option>
+                            <option value="gemini:gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
                         </optgroup>
-                        <optgroup label="✨ Free OpenRouter (Auto-Router &amp; Open Weights)">
-                            <option value="openrouter:openrouter/free">[AUTO FREE] OpenRouter Free Router (Best Live)</option>
-                            <option value="openrouter:deepseek/deepseek-r1:free">[FREE] DeepSeek R1 (Reasoning)</option>
-                            <option value="openrouter:meta-llama/llama-3.3-70b-instruct:free">[FREE] Llama 3.3 70B</option>
-                            <option value="openrouter:qwen/qwen-2.5-coder-32b-instruct:free">[FREE] Qwen 2.5 Coder 32B</option>
+                        <optgroup label="OpenRouter (Free)">
+                            <option value="openrouter:openrouter/free">OpenRouter Auto Free</option>
+                            <option value="openrouter:deepseek/deepseek-r1:free">DeepSeek R1 (Free)</option>
+                            <option value="openrouter:meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
+                            <option value="openrouter:qwen/qwen-2.5-coder-32b-instruct:free">Qwen 2.5 Coder 32B</option>
                         </optgroup>
-                        <optgroup label="⚡ Ultra-Fast Groq Models">
-                            <option value="groq:llama-3.3-70b-versatile">[GROQ FREE] Llama 3.3 70B (Fast)</option>
-                            <option value="groq:deepseek-r1-distill-llama-70b">[GROQ FREE] DeepSeek R1 70B</option>
+                        <optgroup label="Groq (Fast Free)">
+                            <option value="groq:llama-3.3-70b-versatile">Groq Llama 3.3 70B</option>
+                            <option value="groq:deepseek-r1-distill-llama-70b">Groq DeepSeek R1 70B</option>
                         </optgroup>
-                        <optgroup label="🧪 Offline Simulator">
-                            <option value="mock:kjrseva-offline">[OFFLINE] Built-in Simulator (No Key Needed)</option>
+                        <optgroup label="Offline">
+                            <option value="mock:kjrseva-offline">Offline Mode</option>
                         </optgroup>
                     </select>
-                    <span class="model-badge-free">FREE</span>
                 </div>
 
-                <!-- BRAIN ENGINE BUTTON (Thinking Level + ReAct Tools + Memory) -->
-                <button class="top-btn" id="btnBrainSettings" title="Brain Settings (Thinking Level, ReAct Tools &amp; Memory)" onclick="openBrainModal()" style="border-color:rgba(139,92,246,0.5);color:#c4b5fd;">
-                    <i class="fa-solid fa-brain"></i>
+                <button class="top-btn" id="btnBrainSettings" title="Brain, Memory, Voice &amp; Self-Check" onclick="openBrainModal()">
+                    <i class="fa-solid fa-sliders"></i>
                 </button>
-                <!-- TOP QUICK VOICE CALL BUTTON -->
-                <button class="top-btn voice-active" title="Start ChatGPT-Style Voice Call" onclick="startVoiceCallMode()">
+                <button class="top-btn voice-active" title="Start Voice Call" onclick="startVoiceCallMode()">
                     <i class="fa-solid fa-phone"></i>
-                </button>
-                <button class="top-btn" title="Toggle Sidebar" onclick="toggleSidebar()">
-                    <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
         </header>
@@ -191,32 +191,27 @@
                 <div class="hero-orb-avatar">
                     <i class="fa-solid fa-atom"></i>
                 </div>
-                <h1 class="hero-title">KJRSEVA AI Copilot</h1>
+                <h1 class="hero-title">How can I help today?</h1>
                 <p class="hero-subtitle">
-                    Hands-free voice calling with <strong>ChatGPT-style animated fluid dots</strong>, multi-agent intelligence, and free access to <strong>DeepSeek R1, Llama 3.3, and Gemini</strong>.
+                    Ask anything, draft customer replies, prep Odisha scholarship docs, or start a voice call.
                 </p>
-
-                <div class="hero-voice-cta" onclick="startVoiceCallMode()">
-                    <i class="fa-solid fa-microphone-lines"></i>
-                    <span><strong>Click to Start Hands-Free Voice Call</strong> (ChatGPT Animated Dots)</span>
-                </div>
 
                 <div class="quick-prompts-grid">
                     <div class="prompt-card" onclick="useQuickPrompt('What are the exact required documents and procedure for Aadhaar mobile number update and biometric update in Odisha CSC?')">
                         <div class="prompt-card-title"><i class="fa-solid fa-address-card"></i> CSC & Aadhaar Help</div>
-                        <div class="prompt-card-desc">Instant document lists, fees, and government portal guidelines.</div>
+                        <div class="prompt-card-desc">Document lists, fees & portal steps</div>
                     </div>
                     <div class="prompt-card" onclick="useQuickPrompt('Calculate the GST on 8 PVC pipes costing ₹450 each (18% GST) and 3 paints costing ₹1200 each (28% GST). Show breakdown.')">
                         <div class="prompt-card-title"><i class="fa-solid fa-calculator"></i> GST & Billing Math</div>
-                        <div class="prompt-card-desc">Calculate GST rates, taxable value, CGST/SGST and profit margin.</div>
+                        <div class="prompt-card-desc">CGST/SGST & profit breakdown</div>
                     </div>
                     <div class="prompt-card" onclick="useQuickPrompt('Write a clean JavaScript function to export an HTML table into a downloadable Excel CSV file.')">
-                        <div class="prompt-card-title"><i class="fa-solid fa-code"></i> Code Architect</div>
-                        <div class="prompt-card-desc">Generate JavaScript, CSS, Google Apps Script, and fix code bugs.</div>
+                        <div class="prompt-card-title"><i class="fa-solid fa-code"></i> Code Assistant</div>
+                        <div class="prompt-card-desc">HTML, JS, Apps Script & fixes</div>
                     </div>
                     <div class="prompt-card" onclick="useQuickPrompt('Draft a professional WhatsApp notice in Odia and English to inform staff about salary payout and shift attendance.')">
                         <div class="prompt-card-title"><i class="fa-solid fa-language"></i> Odia & WhatsApp Notice</div>
-                        <div class="prompt-card-desc">Bilingual English + Odia messages for customers and team members.</div>
+                        <div class="prompt-card-desc">Bilingual customer & staff replies</div>
                     </div>
                 </div>
             </div>
@@ -245,41 +240,26 @@
 
                 <div class="input-actions-bar">
                     <div class="input-tools">
-                        <label for="fileInput" class="tool-btn" title="Upload Document / Text File" style="cursor:pointer;display:inline-flex;">
+                        <label for="fileInput" class="tool-btn" title="Attach File" style="cursor:pointer;display:inline-flex;">
                             <i class="fa-solid fa-paperclip"></i>
                         </label>
                         <input type="file" id="fileInput" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" onchange="handleFileUpload(event)" accept=".txt,.json,.js,.py,.html,.csv,.md">
-                        
-                        
-                        <!-- JARVIS VISUAL TOOLS -->
-                        <button class="tool-btn" title="📸 Camera Vision (Snap Photo)" onclick="openCameraVisionModal()">
-                            <i class="fa-solid fa-camera" style="color:var(--accent-cyan)"></i>
-                        </button>
-                        <button class="tool-btn" title="🖥️ Screen Capture & Inspect" onclick="captureScreenVision()">
-                            <i class="fa-solid fa-desktop" style="color:#60a5fa"></i>
-                        </button>
-                        <label for="imageFileInput" class="tool-btn" title="🖼️ Upload Photo / Image" style="cursor:pointer;display:inline-flex;">
-                            <i class="fa-regular fa-image" style="color:#a78bfa"></i>
+                        <label for="imageFileInput" class="tool-btn" title="Upload Photo" style="cursor:pointer;display:inline-flex;">
+                            <i class="fa-regular fa-image"></i>
                         </label>
                         <input type="file" id="imageFileInput" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" onchange="handleImageFileUpload(event)" accept="image/*">
-                        <button class="tool-btn" title="Start Voice Input into Box" onclick="toggleInputSpeech()">
+                        <button class="tool-btn" title="Camera Scan" onclick="openCameraVisionModal()">
+                            <i class="fa-solid fa-camera"></i>
+                        </button>
+                        <button class="tool-btn" title="Screen Capture" onclick="captureScreenVision()">
+                            <i class="fa-solid fa-desktop"></i>
+                        </button>
+                        <button class="tool-btn" title="Voice Input" onclick="toggleInputSpeech()">
                             <i class="fa-solid fa-microphone" id="inputMicIcon"></i>
-                        </button>
-
-                        <button class="tool-btn" title="Auto Sub-Agents (Mission Control)" onclick="openSubAgentModal()">
-                            <i class="fa-solid fa-diagram-project" style="color:#c4b5fd"></i>
-                        </button>
-
-                        <button class="tool-btn" title="GST Calculator" onclick="openGstCalculator()">
-                            <i class="fa-solid fa-calculator"></i>
-                        </button>
-
-                        <button class="tool-btn" title="Live Voice Call (Animated Dots)" onclick="startVoiceCallMode()">
-                            <i class="fa-solid fa-phone" style="color:var(--accent-cyan)"></i>
                         </button>
                     </div>
 
-                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send Message">
                         <i class="fa-solid fa-arrow-up"></i>
                     </button>
                 </div>
@@ -466,6 +446,7 @@
     <script src="./js/brain.js"></script>
     <script src="./js/scholarship.js"></script>
     <script src="./js/voice.js"></script>
+    <script src="./js/helpdesk.js"></script>
     <script src="./js/updater-pwa.js"></script>
 
 
@@ -851,6 +832,143 @@
                     <button type="button" class="mini-btn" onclick="downloadAllArtifacts()"><i class="fa-solid fa-download"></i> Download All</button>
                 </div>
                 <div id="subAgentArtifactsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== v4.1.0 JARVIS CX-STYLE OMNICHANNEL CUSTOMER SUPPORT HELPDESK ===== -->
+    <div class="modal-overlay" id="helpdeskModal" onclick="if(event.target===this)closeHelpdeskModal()">
+        <div class="modal-card" style="max-width:960px;width:96%;">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-solid fa-headset" style="color:#38bdf8"></i>
+                    <span>Customer Support AI Agent (Jarvis CX-Style)</span>
+                </div>
+                <button class="close-modal-btn" onclick="closeHelpdeskModal()">&times;</button>
+            </div>
+
+            <div class="sch-tabs">
+                <button type="button" class="sch-tab-btn active" id="hdTabBtnInbox" onclick="switchHelpdeskTab('inbox')"><i class="fa-solid fa-inbox"></i> Inbox</button>
+                <button type="button" class="sch-tab-btn" id="hdTabBtnFaqs" onclick="switchHelpdeskTab('faqs')"><i class="fa-solid fa-book"></i> FAQs &amp; Macros</button>
+                <button type="button" class="sch-tab-btn" id="hdTabBtnPrices" onclick="switchHelpdeskTab('prices')"><i class="fa-solid fa-tags"></i> Price List</button>
+                <button type="button" class="sch-tab-btn" id="hdTabBtnWidget" onclick="switchHelpdeskTab('widget')"><i class="fa-solid fa-code"></i> Widget</button>
+                <button type="button" class="sch-tab-btn" id="hdTabBtnChannels" onclick="switchHelpdeskTab('channels')"><i class="fa-solid fa-plug"></i> Channels</button>
+            </div>
+
+            <!-- TAB 1: UNIFIED OMNICHANNEL INBOX -->
+            <div class="sch-tab-pane active" id="hdPaneInbox">
+                <div id="hdStatsBar"></div>
+                <div class="subagent-panel" style="padding:10px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr 130px;gap:6px;margin-bottom:6px;">
+                        <input type="text" class="form-input" id="hdNewCustName" placeholder="Customer Name" style="padding:7px 9px;font-size:0.8rem;">
+                        <input type="text" class="form-input" id="hdNewCustPhone" placeholder="Phone / WhatsApp (10 digits)" style="padding:7px 9px;font-size:0.8rem;">
+                        <select class="form-input" id="hdNewChannel" style="padding:7px 6px;font-size:0.8rem;">
+                            <option value="whatsapp">WhatsApp</option>
+                            <option value="website">Website</option>
+                            <option value="facebook">Facebook</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="email">Email</option>
+                            <option value="phone">Phone / Walk-in</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" class="form-input" id="hdNewMessage" placeholder="Paste customer question from WhatsApp / FB / IG / Email / Website..." style="padding:7px 9px;font-size:0.82rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();createHdTicket();}">
+                        <button type="button" class="mini-btn primary" onclick="createHdTicket()"><i class="fa-solid fa-plus"></i> Add</button>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                    <input type="search" class="form-input" id="hdSearchInput" oninput="searchHdTickets(this.value)" placeholder="Search customer name, phone, or message..." style="flex:1;min-width:180px;padding:6px 9px;font-size:0.78rem;">
+                    <select class="form-input" onchange="filterHdChannel(this.value)" style="width:auto;padding:5px 8px;font-size:0.74rem;">
+                        <option value="all">All Channels</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="website">Website</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="email">Email</option>
+                        <option value="phone">Phone / Walk-in</option>
+                    </select>
+                </div>
+                <div class="hd-inbox-grid">
+                    <div class="hd-ticket-list" id="hdTicketList"></div>
+                    <div class="hd-ticket-detail" id="hdTicketDetail">
+                        <div style="text-align:center;color:#64748b;font-size:0.82rem;padding:28px 12px;">Add or select a customer ticket to draft an AI reply, use macros, or send via WhatsApp!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: BOT FAQ TRAINER & QUICK REPLY MACROS -->
+            <div class="sch-tab-pane" id="hdPaneFaqs">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                    <strong style="font-size:0.82rem;color:#cbd5e1;">Business FAQs</strong>
+                    <label for="hdImportFaqInput" class="mini-btn" style="cursor:pointer;"><i class="fa-solid fa-file-import"></i> Import CSV / TXT</label>
+                    <input type="file" id="hdImportFaqInput" accept=".csv,.txt" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" onchange="importHdKnowledgeFile(event,'faqs')">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                    <input type="text" class="form-input" id="hdNewFaqQ" placeholder="Customer Question (e.g. Delivery charges?)" style="padding:7px 9px;font-size:0.82rem;">
+                    <input type="text" class="form-input" id="hdNewFaqA" placeholder="Verified Answer (e.g. Free within 5 km)" style="padding:7px 9px;font-size:0.82rem;">
+                </div>
+                <button type="button" class="mini-btn primary" onclick="addHdFaq()" style="margin-bottom:10px;"><i class="fa-solid fa-plus"></i> Add FAQ</button>
+                <div id="hdFaqList" style="max-height:24dvh;overflow-y:auto;margin-bottom:12px;"></div>
+
+                <div style="border-top:1px solid var(--border-color);padding-top:10px;">
+                    <strong style="font-size:0.82rem;color:#cbd5e1;display:block;margin-bottom:6px;">Quick Reply Macros (1-Click Chips in Inbox)</strong>
+                    <div style="display:grid;grid-template-columns:160px 1fr;gap:6px;margin-bottom:6px;">
+                        <input type="text" class="form-input" id="hdNewMacroTitle" placeholder="Chip Title" style="padding:6px 8px;font-size:0.8rem;">
+                        <input type="text" class="form-input" id="hdNewMacroText" placeholder="Template reply (use {name} and {shop})..." style="padding:6px 8px;font-size:0.8rem;">
+                    </div>
+                    <button type="button" class="mini-btn" onclick="addHdMacro()" style="margin-bottom:8px;"><i class="fa-solid fa-plus"></i> Add Macro</button>
+                    <div id="hdMacroList" style="max-height:22dvh;overflow-y:auto;"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: VERIFIED PRICE LIST -->
+            <div class="sch-tab-pane" id="hdPanePrices">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                    <span style="font-size:0.76rem;color:var(--text-muted);">AI quotes <strong>exact verified rates</strong> from this list (also synced to your Website Widget).</span>
+                    <label for="hdImportPriceInput" class="mini-btn" style="cursor:pointer;"><i class="fa-solid fa-file-csv"></i> Import CSV Price List</label>
+                    <input type="file" id="hdImportPriceInput" accept=".csv,.txt" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" onchange="importHdKnowledgeFile(event,'prices')">
+                </div>
+                <div style="display:grid;grid-template-columns:1.5fr 0.7fr 0.8fr 0.7fr;gap:6px;margin-bottom:8px;">
+                    <input type="text" class="form-input" id="hdNewPriceItem" placeholder="Item / Service Name" style="padding:7px 9px;font-size:0.8rem;">
+                    <input type="text" class="form-input" id="hdNewPriceUnit" placeholder="Unit" value="service" style="padding:7px 9px;font-size:0.8rem;">
+                    <input type="text" class="form-input" id="hdNewPriceVal" placeholder="Price (₹)" style="padding:7px 9px;font-size:0.8rem;">
+                    <input type="text" class="form-input" id="hdNewPriceGst" placeholder="GST %" value="18%" style="padding:7px 9px;font-size:0.8rem;">
+                </div>
+                <button type="button" class="mini-btn primary" onclick="addHdPrice()" style="margin-bottom:10px;"><i class="fa-solid fa-plus"></i> Add Rate</button>
+                <div id="hdPriceList" style="max-height:42dvh;overflow-y:auto;"></div>
+                <div style="font-size:0.7rem;color:#64748b;margin-top:6px;">CSV format: <code>item,unit,price,gst</code> (example: <code>CPVC Pipe 1in,10ft,₹240,18%</code>)</div>
+            </div>
+
+            <!-- TAB 3: EMBEDDABLE WEBSITE CHAT WIDGET -->
+            <div class="sch-tab-pane" id="hdPaneWidget">
+                <div style="display:grid;grid-template-columns:1fr 1fr 140px;gap:8px;margin-bottom:8px;">
+                    <input type="text" class="form-input" id="hdShopNameInput" placeholder="Business Name" style="padding:7px 9px;font-size:0.82rem;">
+                    <input type="text" class="form-input" id="hdWaNumberInput" placeholder="WhatsApp Number (919090338805)" style="padding:7px 9px;font-size:0.82rem;">
+                    <select class="form-input" id="hdReplyLangSelect" style="padding:7px 8px;font-size:0.82rem;">
+                        <option value="hi">Hindi Reply</option>
+                        <option value="or">Odia Reply</option>
+                        <option value="en">English Reply</option>
+                    </select>
+                </div>
+                <input type="text" class="form-input" id="hdGreetingInput" placeholder="Welcome greeting message..." style="padding:7px 9px;font-size:0.82rem;margin-bottom:8px;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                    <button type="button" class="mini-btn primary" onclick="saveHdSettings()"><i class="fa-solid fa-floppy-disk"></i> Save &amp; Update Widget</button>
+                    <button type="button" class="mini-btn" onclick="previewWebsiteWidget()"><i class="fa-solid fa-play"></i> Live Preview</button>
+                    <button type="button" class="mini-btn" onclick="copyWidgetEmbedCode()"><i class="fa-regular fa-copy"></i> Copy Embed Code</button>
+                </div>
+                <textarea class="form-input" id="hdWidgetCodeBox" rows="8" readonly style="font-family:Consolas,monospace;font-size:0.73rem;"></textarea>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:6px;">Paste into any Blogger, WordPress, or HTML page to add a floating AI FAQ + WhatsApp handoff chat bubble!</div>
+            </div>
+
+            <!-- TAB 4: CHANNELS STATUS (HONEST) -->
+            <div class="sch-tab-pane" id="hdPaneChannels">
+                <div class="hd-channel-row"><span><i class="fa-brands fa-whatsapp" style="color:#22c55e;margin-right:8px;"></i><strong>WhatsApp Direct Reply</strong> (<code>wa.me</code>)</span><span style="color:var(--accent-green);font-weight:800;">● LIVE NOW</span></div>
+                <div class="hd-channel-row"><span><i class="fa-solid fa-globe" style="color:#38bdf8;margin-right:8px;"></i><strong>Website Embeddable Chat Widget</strong> (FAQ + WhatsApp handoff)</span><span style="color:var(--accent-green);font-weight:800;">● LIVE NOW</span></div>
+                <div class="hd-channel-row"><span><i class="fa-solid fa-inbox" style="color:#a78bfa;margin-right:8px;"></i><strong>Unified Ticket Inbox</strong> (Walk-in / Phone / Email / FB / IG paste-in)</span><span style="color:var(--accent-green);font-weight:800;">● LIVE NOW</span></div>
+                <div class="hd-channel-row"><span><i class="fa-brands fa-meta" style="color:#60a5fa;margin-right:8px;"></i><strong>Auto Webhook Bots</strong> (WhatsApp Cloud API / Messenger / Instagram DM)</span><span style="color:#fbbf24;font-weight:700;">Requires backend server + Meta keys</span></div>
+                <div style="font-size:0.74rem;color:var(--text-muted);margin-top:8px;line-height:1.45;">
+                    Static GitHub Pages apps cannot receive live Meta webhooks directly without exposing secret tokens. You can handle every channel right now using the Unified Inbox + 1-click WhatsApp reply + Website Chat Widget!
+                </div>
             </div>
         </div>
     </div>

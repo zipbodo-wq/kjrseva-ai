@@ -254,6 +254,12 @@ function tryHandleVoiceCommand(spokenText) {
         toggleCallMute();
         return { handled: true, reply: '' };
     }
+    // Open Customer Support Helpdesk Inbox
+    if (/(helpdesk|support|inbox|ticket|ग्राहक सेवा|सपोर्ट)/i.test(s) && /(open|kholo|show|start|chalu|खोलो|खोल)/i.test(s)) {
+        if (inCallMode) endVoiceCallMode();
+        openHelpdeskModal();
+        return { handled: true, reply: 'कस्टमर सपोर्ट इनबॉक्स खोल दिया।' };
+    }
     // Open Odisha Scholarship Studio
     if (/(scholarship|छात्रवृत्ति|skolarship)/i.test(s) && /(open|kholo|show|start|chalu|खोलो|खोल)/i.test(s)) {
         if (inCallMode) endVoiceCallMode();

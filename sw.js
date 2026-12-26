@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kjrseva-ai-pwa-v4';
+const CACHE_NAME = 'kjrseva-ai-pwa-v4.2.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './js/brain.js',
   './js/scholarship.js',
   './js/voice.js',
+  './js/helpdesk.js',
   './js/updater-pwa.js'
 ];
 

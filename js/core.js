@@ -168,6 +168,7 @@ document.addEventListener('keydown', function(e) {
         else if (document.getElementById('previewModal')?.style.display === 'flex') closeLivePreview();
         else if (document.getElementById('brainModal')?.style.display === 'flex') closeBrainModal();
         else if (document.getElementById('scholarshipModal')?.style.display === 'flex') closeScholarshipModal();
+        else if (document.getElementById('helpdeskModal')?.style.display === 'flex') closeHelpdeskModal();
         else if (document.getElementById('subAgentModal')?.style.display === 'flex') closeSubAgentModal();
         else if (document.getElementById('gstModal')?.style.display === 'flex') closeGstCalculator();
         else if (document.getElementById('keyModal')?.style.display === 'flex') closeKeyModal();
@@ -753,11 +754,14 @@ function toggleInputSpeech() {
     }
 
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    inputSpeechRec = new Rec();
-    inputSpeechRec.lang = getVoicePrefs().lang || 'hi-IN';
-    inputSpeechRec.onstart = () => micIcon.style.color = 'var(--accent-rose)';
-    inputSpeechRec.onresult = (evt) => {
-        const spoken = evt.results[0][0].transcript.trim();
+    const rec = new Rec();
+    inputSpeechRec = rec;
+    rec.lang = getVoicePrefs().lang || 'hi-IN';
+    rec.interimResults = false;
+    rec.onstart = () => { micIcon.style.color = 'var(--accent-rose)'; showToast('Sun raha hoon... boliye', 1800); };
+    rec.onresult = (evt) => {
+        const spoken = (evt.results?.[0]?.[0]?.transcript || '').trim();
+        if (!spoken) return;
         const cmdResult = tryHandleVoiceCommand(spoken);
         if (cmdResult.handled) {
             if (cmdResult.reply) showToast(cmdResult.reply, 3600);
@@ -766,11 +770,31 @@ function toggleInputSpeech() {
         document.getElementById('chatInput').value += (document.getElementById('chatInput').value ? ' ' : '') + spoken;
         autoResizeTextarea(document.getElementById('chatInput'));
     };
-    inputSpeechRec.onend = () => {
+    rec.onerror = (evt) => {
+        const err = evt?.error || 'unknown';
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+            showToast('Microphone blocked — allow mic permission in browser bar.', 4200);
+        } else if (err === 'no-speech') {
+            showToast('Koi awaaz nahi sunayi di — phir se mic dabaiye.', 2800);
+        } else if (err === 'audio-capture') {
+            showToast('Microphone not found or busy.', 3200);
+        } else if (err === 'network') {
+            showToast('Voice network issue — internet check karein.', 3200);
+        }
+    };
+    rec.onend = () => {
+        if (inputSpeechRec === rec) {
+            micIcon.style.color = '';
+            inputSpeechRec = null;
+        }
+    };
+    try {
+        rec.start();
+    } catch (e) {
         micIcon.style.color = '';
         inputSpeechRec = null;
-    };
-    inputSpeechRec.start();
+        showToast('Could not start microphone: ' + e.message, 3200);
+    }
 }
 
 // GST & PROFIT CALCULATOR

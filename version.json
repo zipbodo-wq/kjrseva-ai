@@ -1,7 +1,7 @@
 {
-  "version": "4.0.0",
+  "version": "4.2.0",
   "releasedAt": "2026-12-26",
-  "notes": "Modular v4.0.0 Architecture (clean css/ + 7 js/ modules, zero build step), faster maintenance & updates, full backward compatibility with all saved chats/memory/keys.",
+  "notes": "Clean Simple UI + Full Jarvis CX Support Suite (v4.2.0): Sentiment badges, SLA & analytics KPIs, Quick Reply Macros, Verified Price List, CSV/TXT Knowledge Importer & Customer History Lookup.",
   "webUrl": "https://zipbodo-wq.github.io/kjrseva-ai/",
   "releasesUrl": "https://github.com/zipbodo-wq/kjrseva-ai/releases",
   "previousVersions": [

@@ -366,6 +366,45 @@ function initVoiceOrbVisualizer() {
     };
 }
 
+let micWatchdogInterval = null;
+let interimSendTimer = null;
+let pendingInterimText = '';
+let micPermissionDenied = false;
+let lastUtteranceText = '';
+let lastUtteranceTime = 0;
+
+function clearMicTimers() {
+    if (interimSendTimer) {
+        clearTimeout(interimSendTimer);
+        interimSendTimer = null;
+    }
+    pendingInterimText = '';
+}
+
+function submitSpokenPhrase(rawPhrase) {
+    const spoken = String(rawPhrase || '').trim();
+    if (!spoken || !inCallMode || isSpeaking || isCallMuted) return;
+    // Duplicate guard (Android Chrome sometimes emits the same final phrase twice)
+    const now = Date.now();
+    if (spoken.toLowerCase() === lastUtteranceText && (now - lastUtteranceTime) < 2500) {
+        return;
+    }
+    lastUtteranceText = spoken.toLowerCase();
+    lastUtteranceTime = now;
+    clearMicTimers();
+
+    const cmdResult = tryHandleVoiceCommand(spoken);
+    if (cmdResult.handled) {
+        orbState = 'listening';
+        if (cmdResult.reply) speakCallResponse(cmdResult.reply);
+        return;
+    }
+    orbState = 'thinking';
+    const st = document.getElementById('callStatusText');
+    if (st) st.innerHTML = '<i class="fa-solid fa-brain"></i> <span>Soch raha hoon...</span>';
+    sendMessage(spoken);
+}
+
 // VOICE CALL CONTROL LOGIC
 function startVoiceCallMode() {
     // Stop inline input mic to prevent dual-mic conflict
@@ -379,6 +418,9 @@ function startVoiceCallMode() {
     inCallMode = true;
     isCallMuted = false;
     isSpeaking = false;
+    micPermissionDenied = false;
+    lastUtteranceText = '';
+    lastUtteranceTime = 0;
     orbState = 'listening';
 
     const muteBtn = document.getElementById('callMuteBtn');
@@ -389,8 +431,8 @@ function startVoiceCallMode() {
 
     updateCallModelLabel();
     document.getElementById('callDurationTimer').innerText = '00:00';
-    document.getElementById('callSubtitles').innerText = '"Listening to your microphone... Just speak anytime!"';
-    document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Listening... (Speak naturally)</span>';
+    document.getElementById('callSubtitles').innerText = '"Sun raha hoon... Hindi ya English mein boliye!"';
+    document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Sun raha hoon... boliye</span>';
     document.getElementById('voiceCallModal').style.display = 'flex';
     if (window._startOrbLoop) window._startOrbLoop();
 
@@ -403,6 +445,14 @@ function startVoiceCallMode() {
         document.getElementById('callDurationTimer').innerText = `${mins}:${secs}`;
     }, 1000);
 
+    // Watchdog auto-revives mic if Android Chrome / Edge silently drops it
+    clearInterval(micWatchdogInterval);
+    micWatchdogInterval = setInterval(() => {
+        if (inCallMode && !isSpeaking && !isCallMuted && !isListening && !micPermissionDenied && !isGenerating) {
+            startCallSpeechRecognition();
+        }
+    }, 2500);
+
     startCallSpeechRecognition();
 }
 
@@ -410,10 +460,16 @@ function endVoiceCallMode() {
     inCallMode = false;
     isSpeaking = false;
     isCallMuted = false;
+    micPermissionDenied = false;
+    clearMicTimers();
+    clearInterval(micWatchdogInterval);
+    micWatchdogInterval = null;
     document.getElementById('voiceCallModal').style.display = 'none';
     clearInterval(callTimerInterval);
     stopCallSpeechRecognition();
-    if ('speechSynthesis' in window) {
+    if (typeof cancelHumanSpeech === 'function') {
+        cancelHumanSpeech();
+    } else if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
     }
     orbState = 'idle';
@@ -422,24 +478,36 @@ function endVoiceCallMode() {
 }
 
 function startCallSpeechRecognition() {
+    if (!inCallMode || isSpeaking || isCallMuted) return;
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
         showToast("Speech recognition needs Google Chrome or Microsoft Edge.", 4200);
         return;
     }
 
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    recognition = new SpeechRec();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = getVoicePrefs().lang || 'hi-IN'; // Default Hindi, supports Hinglish & English
+    // Always clean up any previous instance to avoid InvalidStateError on restart
+    stopCallSpeechRecognition();
 
-    recognition.onstart = function() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const rec = new SpeechRec();
+    recognition = rec;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.lang = getVoicePrefs().lang || 'hi-IN'; // Default Hindi, supports Hinglish & English
+
+    rec.onstart = function() {
+        if (recognition !== rec) return;
         isListening = true;
-        orbState = 'listening';
-        document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Listening to your voice...</span>';
+        micPermissionDenied = false;
+        if (!isSpeaking && !isGenerating) {
+            orbState = 'listening';
+            const st = document.getElementById('callStatusText');
+            if (st) st.innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Sun raha hoon... boliye</span>';
+        }
     };
 
-    recognition.onresult = function(event) {
+    rec.onresult = function(event) {
+        if (recognition !== rec || isSpeaking || isCallMuted) return;
         let interimTranscript = '';
         let finalTranscript = '';
 
@@ -451,53 +519,90 @@ function startCallSpeechRecognition() {
             }
         }
 
-        const currentText = finalTranscript || interimTranscript;
+        const currentText = (finalTranscript || interimTranscript).trim();
         if (currentText) {
-            document.getElementById('callSubtitles').innerText = `"${currentText}"`;
+            const sub = document.getElementById('callSubtitles');
+            if (sub) sub.innerText = `"${currentText}"`;
         }
 
         if (finalTranscript.trim()) {
-            const spoken = finalTranscript.trim();
-            const cmdResult = tryHandleVoiceCommand(spoken);
-            if (cmdResult.handled) {
-                orbState = 'listening';
-                if (cmdResult.reply) speakCallResponse(cmdResult.reply);
-                return;
-            }
-            orbState = 'thinking';
-            document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-brain"></i> <span>Thinking & Processing...</span>';
-            sendMessage(spoken);
+            submitSpokenPhrase(finalTranscript.trim());
+            return;
         }
-    };
 
-    recognition.onerror = function(event) {
-        console.warn("Speech recognition notice:", event.error);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-            stopCallSpeechRecognition();
-            document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>Mic permission needed. Tap Mute to retry.</span>';
-        }
-    };
-
-    recognition.onend = function() {
-        if (inCallMode && !isSpeaking && !isCallMuted && isListening) {
-            setTimeout(() => {
-                if (inCallMode && !isSpeaking && !isCallMuted) {
-                    try { recognition.start(); } catch(e) {}
+        // Silence auto-send fallback (fixes Android Chrome hanging on interim results!)
+        if (interimTranscript.trim()) {
+            pendingInterimText = interimTranscript.trim();
+            if (interimSendTimer) clearTimeout(interimSendTimer);
+            interimSendTimer = setTimeout(() => {
+                if (pendingInterimText && inCallMode && !isSpeaking && !isCallMuted && !isGenerating) {
+                    const phrase = pendingInterimText;
+                    pendingInterimText = '';
+                    submitSpokenPhrase(phrase);
                 }
-            }, 400);
+            }, 1500);
         }
     };
 
-    try { recognition.start(); } catch(e) {}
+    rec.onerror = function(event) {
+        if (recognition !== rec) return;
+        const err = event.error;
+        if (err === 'no-speech' || err === 'aborted') {
+            // Normal silence timeout — let onend/watchdog smoothly revive a fresh instance
+            return;
+        }
+        console.warn("Speech recognition notice:", err);
+        const st = document.getElementById('callStatusText');
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+            micPermissionDenied = true;
+            stopCallSpeechRecognition();
+            if (st) st.innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>Mic permission blocked — Allow mic & tap orb</span>';
+            showToast('Please allow Microphone permission in browser address bar.', 4500);
+        } else if (err === 'audio-capture') {
+            stopCallSpeechRecognition();
+            if (st) st.innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>No microphone found / busy. Tap orb to retry.</span>';
+        } else if (err === 'network') {
+            if (st) st.innerHTML = '<i class="fa-solid fa-wifi"></i> <span>Voice network hiccup — reconnecting...</span>';
+        }
+    };
+
+    rec.onend = function() {
+        if (recognition !== rec) return;
+        isListening = false;
+        recognition = null;
+        // Always spawn a FRESH instance (fixes dead-instance restart bug on Android Chrome & Edge!)
+        if (inCallMode && !isSpeaking && !isCallMuted && !micPermissionDenied) {
+            setTimeout(() => {
+                if (inCallMode && !isSpeaking && !isCallMuted && !isListening && !micPermissionDenied) {
+                    startCallSpeechRecognition();
+                }
+            }, 250);
+        }
+    };
+
+    try {
+        rec.start();
+    } catch (e) {
+        isListening = false;
+        recognition = null;
+        setTimeout(() => {
+            if (inCallMode && !isSpeaking && !isCallMuted && !isListening && !micPermissionDenied) {
+                startCallSpeechRecognition();
+            }
+        }, 500);
+    }
 }
 
 function stopCallSpeechRecognition() {
+    clearMicTimers();
     if (recognition) {
-        recognition.onend = null;
-        recognition.onerror = null;
-        recognition.onresult = null;
-        try { recognition.stop(); } catch(e) {}
+        const old = recognition;
         recognition = null;
+        old.onstart = null;
+        old.onend = null;
+        old.onerror = null;
+        old.onresult = null;
+        try { old.stop(); } catch(e) {}
     }
     isListening = false;
 }
@@ -532,6 +637,13 @@ function speakCallResponse(text) {
 function handleOrbClick() {
     if (isSpeaking) {
         interruptCallSpeaker();
+    } else if (!isCallMuted) {
+        // Tap orb anytime to force-wake the microphone immediately!
+        micPermissionDenied = false;
+        orbState = 'listening';
+        const st = document.getElementById('callStatusText');
+        if (st) st.innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Mic restarted — boliye...</span>';
+        startCallSpeechRecognition();
     }
 }
 
