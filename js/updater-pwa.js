@@ -1,7 +1,7 @@
 /* KJRSEVA AI v4.0.0 — Live Auto-Update Notifier, Backup/Restore, PWA & Electron Bridge */
 
 // ===== v3.0 LIVE AUTO-UPDATE NOTIFIER & NEW-PC BACKUP/RESTORE =====
-const APP_VERSION = '4.2.1';
+const APP_VERSION = '4.2.2';
 const UPDATE_CHECK_URL = 'https://zipbodo-wq.github.io/kjrseva-ai/version.json';
 const RELEASES_URL = 'https://github.com/zipbodo-wq/kjrseva-ai/releases';
 let latestAvailableUpdate = null;

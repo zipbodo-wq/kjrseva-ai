@@ -44,9 +44,106 @@ function scoreVoiceForLang(voice, targetLang) {
     return score;
 }
 
+function getLiveVoices() {
+    if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
+        const fresh = window.speechSynthesis.getVoices();
+        if (fresh && fresh.length) cachedVoices = fresh;
+    }
+    return cachedVoices || [];
+}
+
+function hasVoiceForLang(lang = 'hi-IN') {
+    const prefix = String(lang || 'hi-IN').toLowerCase().split('-')[0];
+    return getLiveVoices().some(v => (v.lang || '').toLowerCase().startsWith(prefix));
+}
+
+function pickFallbackEnglishVoice() {
+    const list = getLiveVoices();
+    if (!list.length) return null;
+    return list.find(v => /en-in/i.test(v.lang || ''))
+        || list.find(v => /en-us/i.test(v.lang || '') && /zira|david|mark|aria|jenny|natural|google/i.test(v.name || ''))
+        || list.find(v => /^en/i.test(v.lang || ''))
+        || list[0];
+}
+
+// Convert Devanagari (Hindi) script to readable Roman Hinglish so Windows English-only TTS (David/Zira/Mark) speaks aloud cleanly!
+function devanagariToRoman(input) {
+    const s = String(input || '');
+    if (!/[\u0900-\u097F]/.test(s)) return s;
+    const vowels = {
+        'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au',
+        'ऑ':'o','ऍ':'e','अं':'an','अः':'ah'
+    };
+    const matras = {
+        'ा':'aa','ि':'i','ी':'ee','ु':'u','ू':'oo','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ॉ':'o','ॅ':'e'
+    };
+    const cons = {
+        'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng',
+        'च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'ny',
+        'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n',
+        'त':'t','थ':'th','द':'d','ध':'dh','न':'n',
+        'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m',
+        'य':'y','र':'r','ल':'l','ळ':'l','व':'v',
+        'श':'sh','ष':'sh','स':'s','ह':'h',
+        'क़':'q','ख़':'kh','ग़':'gh','ज़':'z','ड़':'r','ढ़':'rh','फ़':'f','य़':'y'
+    };
+    const digits = {'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
+    const words = {
+        'नमस्ते':'namaste','मैं':'main','हूँ':'hoon','हूं':'hoon','है':'hai','हैं':'hain',
+        'क्या':'kya','आपकी':'aapki','आपका':'aapka','आपके':'aapke','आप':'aap',
+        'आज':'aaj','मदद':'madad','कर':'kar','सकता':'sakta','सकती':'sakti','बताइए':'bataiye',
+        'ठीक':'theek','कॉल':'call','बंद':'band','दिया':'diya','गया':'gaya','खोल':'khol',
+        'दिए':'diye','रुपये':'rupaye','प्रतिशत':'pratishat','कोड':'code','स्क्रीन':'screen',
+        'पर':'par','दिखाया':'dikhaya','सेवा':'seva','केजेआर':'KJR','एआई':'AI',
+        'धन्यवाद':'dhanyabad','कृपया':'kripya','नया':'naya','चैट':'chat','शुरू':'shuru',
+        'सब':'sab','चेक':'check','पूरा':'poora','हो':'ho','याद':'yaad','रख':'rakh','लिया':'liya',
+        'अधिक':'adhik','नहीं':'nahi','सुन':'sun','रहा':'raha','बोलिए':'boliye','मेरा':'mera',
+        'यह':'yeh','वह':'woh','और':'aur','से':'se','में':'mein','के':'ke','का':'ka','की':'ki'
+    };
+    return s.split(/(\s+)/).map(tok => {
+        if (!tok || !/[\u0900-\u097F]/.test(tok)) return tok;
+        const cleanTok = tok.replace(/[।॥,?!.:;]+$/g, '');
+        const trail = tok.slice(cleanTok.length).replace(/[।॥]/g, '.');
+        if (words[cleanTok]) return words[cleanTok] + trail;
+        let out = '';
+        for (let i = 0; i < cleanTok.length; i++) {
+            const ch = cleanTok[i];
+            const next = cleanTok[i + 1] || '';
+            if (digits[ch]) { out += digits[ch]; continue; }
+            if (vowels[ch]) { out += vowels[ch]; continue; }
+            if (ch === 'ं' || ch === 'ँ') { out += 'n'; continue; }
+            if (ch === 'ः') { out += 'h'; continue; }
+            if (ch === '़') continue;
+            if (ch === '।') { out += '.'; continue; }
+            if (cons[ch]) {
+                let cVal = cons[ch];
+                if (next === '़') {
+                    const combo = cons[ch + '़'];
+                    if (combo) { cVal = combo; i++; }
+                }
+                const after = cleanTok[i + 1] || '';
+                if (after === '्') {
+                    out += cVal;
+                    i++;
+                } else if (matras[after]) {
+                    out += cVal + matras[after];
+                    i++;
+                } else {
+                    const isEnd = i === cleanTok.length - 1 || !/[\u0900-\u097F]/.test(after);
+                    out += isEnd ? cVal : cVal + 'a';
+                }
+                continue;
+            }
+            if (matras[ch]) { out += matras[ch]; continue; }
+            if (ch !== '्') out += ch;
+        }
+        return out + trail;
+    }).join('');
+}
+
 function pickBestHumanVoice(lang = 'hi-IN', preferredName = '') {
-    const list = cachedVoices.length ? cachedVoices : (('speechSynthesis' in window && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : []);
-    if (!list || !list.length) return null;
+    const list = getLiveVoices();
+    if (!list.length) return null;
     if (preferredName) {
         const exact = list.find(v => v.name === preferredName);
         if (exact) return exact;
@@ -61,6 +158,28 @@ function pickBestHumanVoice(lang = 'hi-IN', preferredName = '') {
         }
     }
     return bestScore > 0 ? best : null;
+}
+
+function updateVoiceDiagBanner() {
+    const el = document.getElementById('voiceDiagStatus');
+    if (!el) return;
+    if (!('speechSynthesis' in window)) {
+        el.innerHTML = '<span style="color:#fda4af;">⚠️ Speech audio is not supported in this browser.</span>';
+        return;
+    }
+    const prefs = getVoicePrefs();
+    const list = getLiveVoices();
+    const native = pickBestHumanVoice(prefs.lang, prefs.voiceName);
+    const prefix = (prefs.lang || 'hi-IN').split('-')[0];
+    const isExactLang = native && (native.lang || '').toLowerCase().startsWith(prefix);
+    if (isExactLang) {
+        el.innerHTML = `<span style="color:#6ee7b7;">✅ Active voice: <strong>${escapeHtml(native.name)}</strong> (${escapeHtml(native.lang)})</span>`;
+    } else if (list.length > 0) {
+        const fb = pickFallbackEnglishVoice();
+        el.innerHTML = `<span style="color:#fde68a;">⚠️ No ${escapeHtml(prefs.lang)} voice installed on this PC (${list.length} English voice(s) found). Speaking via <strong>${escapeHtml(fb?.name || 'Default')}</strong> in Roman Hinglish. <em>Tip: Microsoft Edge includes free Hindi neural voice (Swara)!</em></span>`;
+    } else {
+        el.innerHTML = '<span style="color:#fda4af;">⚠️ Browser reported 0 voices yet. Click <strong>Test Voice</strong> or check Windows Sound/Output device.</span>';
+    }
 }
 
 function populateVoiceSelects() {
@@ -90,8 +209,8 @@ function populateVoiceSelects() {
         el.innerHTML = '';
         const autoOpt = document.createElement('option');
         autoOpt.value = '';
-        const best = pickBestHumanVoice(prefs.lang, '');
-        autoOpt.textContent = best ? `Auto Best: ${best.name.slice(0, 26)}` : 'Auto Best Human Voice';
+        const best = pickBestHumanVoice(prefs.lang, '') || pickFallbackEnglishVoice();
+        autoOpt.textContent = best ? `Auto: ${best.name.slice(0, 26)}` : 'Auto Best Voice';
         el.appendChild(autoOpt);
         finalVoices.slice(0, 20).forEach(v => {
             const opt = document.createElement('option');
@@ -101,6 +220,7 @@ function populateVoiceSelects() {
         });
         el.value = prefs.voiceName || '';
     });
+    updateVoiceDiagBanner();
 }
 
 function initHumanVoiceEngine() {
@@ -186,12 +306,6 @@ function unlockHumanSpeech() {
     if (!('speechSynthesis' in window)) return;
     try {
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        if (typeof SpeechSynthesisUtterance !== 'undefined') {
-            const warm = new SpeechSynthesisUtterance('');
-            warm.volume = 0;
-            warm.lang = getVoicePrefs().lang || 'hi-IN';
-            window.speechSynthesis.speak(warm);
-        }
     } catch (e) {}
 }
 
@@ -208,8 +322,15 @@ function speakHumanText(rawText, callbacks = {}) {
         callbacks.onEnd?.();
         return;
     }
+    const targetPrefix = (prefs.lang || 'hi-IN').toLowerCase().split('-')[0];
+    const matchedVoice = pickBestHumanVoice(prefs.lang, prefs.voiceName);
+    const isMatchedNativeLang = matchedVoice && (matchedVoice.lang || '').toLowerCase().startsWith(targetPrefix);
+    // If PC has NO Hindi/Odia voice installed (common on Windows Chrome with David/Zira only!),
+    // pick the best English voice and auto-transliterate Devanagari -> Hinglish so it ACTUALLY SPEAKS!
+    const fallbackVoice = pickFallbackEnglishVoice();
+    const primaryVoice = isMatchedNativeLang ? matchedVoice : (targetPrefix === 'en' ? (matchedVoice || fallbackVoice) : null);
+    const initialVoice = primaryVoice || fallbackVoice;
     const chunks = splitIntoNaturalChunks(cleaned, 190);
-    const preferredVoice = pickBestHumanVoice(prefs.lang, prefs.voiceName);
     let idx = 0;
     let startedOnce = false;
     let chunkTimer = null;
@@ -243,15 +364,21 @@ function speakHumanText(rawText, callbacks = {}) {
             clearChunkTimers();
             idx++;
             if (idx >= chunks.length) finishAll();
-            else setTimeout(() => speakChunk(chunks[idx], preferredVoice, false), 90);
+            else setTimeout(() => speakChunk(chunks[idx], initialVoice, false), 90);
         };
 
         try {
             if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         } catch (e) {}
 
-        const utter = new SpeechSynthesisUtterance(chunkText);
-        utter.lang = voiceToUse?.lang || prefs.lang || 'hi-IN';
+        const spokenBody = (!isRetry && voiceToUse && (voiceToUse.lang || '').toLowerCase().startsWith('hi'))
+            ? chunkText
+            : ((voiceToUse && !/^(hi|or|bn)/i.test(voiceToUse.lang || '')) || (!voiceToUse && !hasVoiceForLang(prefs.lang)))
+                ? devanagariToRoman(chunkText)
+                : chunkText;
+
+        const utter = new SpeechSynthesisUtterance(spokenBody);
+        utter.lang = voiceToUse?.lang || fallbackVoice?.lang || 'en-US';
         if (voiceToUse) utter.voice = voiceToUse;
         utter.rate = prefs.rate || 0.98;
         utter.pitch = prefs.pitch || 1.0;
@@ -265,12 +392,13 @@ function speakHumanText(rawText, callbacks = {}) {
         utter.onend = doneChunk;
         utter.onerror = () => {
             if (settled || token !== activeSpeechToken) return;
-            // If a selected online/Google voice fails, auto-retry once with device default voice!
-            if (voiceToUse && !isRetry) {
+            // Retry once with English fallback / device default voice + Hinglish text!
+            if (!isRetry) {
                 settled = true;
                 clearChunkTimers();
                 try { window.speechSynthesis.cancel(); } catch (e) {}
-                setTimeout(() => speakChunk(chunkText, null, true), 120);
+                const retryVoice = (voiceToUse && voiceToUse !== fallbackVoice) ? fallbackVoice : null;
+                setTimeout(() => speakChunk(chunkText, retryVoice, true), 120);
                 return;
             }
             doneChunk();
@@ -283,33 +411,43 @@ function speakHumanText(rawText, callbacks = {}) {
                     settled = true;
                     clearChunkTimers();
                     try { window.speechSynthesis.cancel(); } catch (e) {}
-                    speakChunk(chunkText, null, true);
+                    const retryVoice = (voiceToUse !== fallbackVoice) ? fallbackVoice : null;
+                    speakChunk(chunkText, retryVoice, true);
                 }
             }, 1500);
         }
 
         // Safety watchdog: never let missing onend deadlock the microphone forever
-        watchdogTimer = setTimeout(doneChunk, Math.max(6000, chunkText.length * 145));
+        watchdogTimer = setTimeout(doneChunk, Math.max(6000, spokenBody.length * 145));
 
         try {
             window.speechSynthesis.speak(utter);
             if (!startedOnce) fireStart();
         } catch (e) {
-            if (voiceToUse && !isRetry) speakChunk(chunkText, null, true);
+            if (!isRetry) speakChunk(chunkText, null, true);
             else doneChunk();
         }
     };
 
-    speakChunk(chunks[0], preferredVoice, false);
+    speakChunk(chunks[0], initialVoice, false);
 }
 
 function testHumanVoice() {
+    unlockHumanSpeech();
+    populateVoiceSelects();
     const prefs = getVoicePrefs();
+    const hasNative = hasVoiceForLang(prefs.lang);
     const sample = prefs.lang === 'hi-IN'
-        ? 'नमस्ते! मैं केजेआर सेवा एआई हूँ। बताइए, आज मैं आपकी क्या मदद कर सकता हूँ?'
+        ? (hasNative
+            ? 'नमस्ते! मैं केजेआर सेवा एआई हूँ। बताइए, आज मैं आपकी क्या मदद कर सकता हूँ?'
+            : 'Namaste! Main KJR Seva AI hoon. Bataiye, aaj main aapki kya madad kar sakta hoon?')
         : prefs.lang === 'or-IN'
-            ? 'ନମସ୍କାର! ମୁଁ KJR ସେବା AI। କୁହନ୍ତୁ, ଆଜି ମୁଁ ଆପଣଙ୍କୁ କିପରି ସାହାଯ୍ୟ କରିବି?'
+            ? (hasNative
+                ? 'ନମସ୍କାର! ମୁଁ KJR ସେବା AI। କୁହନ୍ତୁ, ଆଜି ମୁଁ ଆପଣଙ୍କୁ କିପରି ସାହାଯ୍ୟ କରିବି?'
+                : 'Namaskar! Mu KJR Seva AI. Kuhantu, aji mu apananku kipari sahajya karibi?')
             : 'Hello! I am KJR Seva AI. Tell me what I can do for you today!';
+    const chosen = hasNative ? pickBestHumanVoice(prefs.lang, prefs.voiceName) : pickFallbackEnglishVoice();
+    showToast(chosen ? `Speaking via: ${chosen.name} (${chosen.lang})${hasNative ? '' : ' [Hinglish]'}` : 'No system voice found — check Windows Sound settings!', 4200);
     speakHumanText(sample);
 }
 

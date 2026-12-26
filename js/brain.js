@@ -125,7 +125,7 @@ function buildSystemPrompt(agentId) {
     const mems = getMemories();
     const voicePrefs = getVoicePrefs();
     const voiceStyleBlock = inCallMode
-        ? `\n\n[LIVE HUMAN VOICE MODE]\nThe user is speaking with you live on a voice call. Reply naturally like a warm, helpful human assistant in ${voicePrefs.lang === 'hi-IN' ? 'natural conversational Hindi (हिन्दी or simple Hinglish if they mix English)' : voicePrefs.lang === 'or-IN' ? 'natural Odia (ଓଡ଼ିଆ)' : 'natural Indian English'}. Keep answers concise (2–4 short spoken sentences), avoid markdown symbols, tables, asterisks, and code blocks unless explicitly asked.`
+        ? `\n\n[LIVE HUMAN VOICE MODE]\nThe user is speaking with you live on a voice call. Reply naturally like a warm, helpful human assistant in ${voicePrefs.lang === 'hi-IN' ? (typeof hasVoiceForLang === 'function' && !hasVoiceForLang('hi-IN') ? 'simple Hinglish written in ENGLISH letters (Roman script, e.g. "Namaste, Aadhaar update fee 50 rupaye hai.") because this device has only English TTS voice installed' : 'natural conversational Hindi (हिन्दी or simple Hinglish if they mix English)') : voicePrefs.lang === 'or-IN' ? 'natural Odia (ଓଡ଼ିଆ)' : 'natural Indian English'}. Keep answers concise (2–4 short spoken sentences), avoid markdown symbols, tables, asterisks, and code blocks unless explicitly asked.`
         : '';
     const memBlock = mems.length
         ? `\n\n[LONG-TERM USER MEMORY]\n${mems.map(m => `- ${m}`).join('\n')}`
