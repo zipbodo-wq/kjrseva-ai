@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kjrseva-ai-pwa-v1';
+const CACHE_NAME = 'kjrseva-ai-pwa-v3.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -31,6 +31,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // Always bypass cache for live AI / search API calls
   if (url.origin !== self.location.origin) return;
+  // ALWAYS fetch version.json fresh from network so update checks are never stale
+  if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('version.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
 
   // Network-first for HTML so GitHub Pages updates arrive quickly; cache fallback for offline
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {

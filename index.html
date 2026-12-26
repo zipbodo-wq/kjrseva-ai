@@ -50,12 +50,24 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
         }
 
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
         body {
             background-color: var(--bg-primary);
             color: var(--text-main);
             height: 100vh;
+            height: 100dvh;
             display: flex;
             overflow: hidden;
+        }
+
+        button, a, label, .agent-pill, .prompt-card, .subagent-chip {
+            touch-action: manipulation;
         }
 
         /* ===== SIDEBAR ===== */
@@ -1476,6 +1488,37 @@
             .sch-copy-row input { font-size: 16px !important; }
         }
 
+
+        /* ===== v3.0 AUTO-UPDATE BANNER ===== */
+        .update-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 9px 16px;
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.16), rgba(139, 92, 246, 0.22));
+            border-bottom: 1px solid rgba(0, 242, 254, 0.45);
+            font-size: 0.82rem;
+            color: #f8fafc;
+            z-index: 20;
+        }
+        .update-banner.show {
+            display: flex;
+        }
+        .update-banner-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+        .update-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         /* ===== BRAIN ENGINE (HYDROGEN THINKING + REACT TOOLS + PREVIEW) ===== */
         .brain-badge-on {
             box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
@@ -2118,6 +2161,221 @@
                 aspect-ratio: 1;
             }
         }
+
+        /* ===== v3.1 VOICE BAR & DEEP MOBILE OPTIMIZATION ===== */
+        .call-voice-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: 94vw;
+            margin-bottom: 12px;
+            padding: 6px 10px;
+            background: rgba(19, 28, 46, 0.85);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .call-voice-bar select {
+            background: #0b1220;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            max-width: 170px;
+            outline: none;
+        }
+
+        .input-tools {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            flex: 1;
+            min-width: 0;
+            padding-right: 6px;
+        }
+        .input-tools::-webkit-scrollbar {
+            display: none;
+        }
+        .input-tools .tool-btn {
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            body, main.chat-container {
+                height: 100vh;
+                height: 100dvh;
+                width: 100%;
+                max-width: 100vw;
+            }
+
+            .update-banner {
+                padding: 8px 12px;
+                font-size: 0.76rem;
+                gap: 6px;
+            }
+            .update-banner-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            header.chat-topbar {
+                height: 56px;
+                padding: 0 10px;
+                gap: 6px;
+            }
+            .agent-badge-group {
+                gap: 8px;
+                min-width: 0;
+                flex: 1;
+            }
+            .agent-name-text {
+                font-size: 0.84rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 135px;
+            }
+            .model-selector-wrap {
+                padding: 4px 6px;
+                max-width: 128px;
+            }
+            .model-selector-wrap select {
+                font-size: 0.72rem;
+                max-width: 86px;
+            }
+            .top-btn {
+                width: 36px;
+                height: 36px;
+                flex-shrink: 0;
+            }
+
+            /* Scrollable native-feeling toolbar on phones */
+            .input-box-wrapper {
+                padding: 8px 10px;
+                border-radius: 20px;
+            }
+            .input-actions-bar {
+                gap: 8px;
+                padding-top: 2px;
+            }
+            .input-tools .tool-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 0.96rem;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                border-radius: 10px;
+            }
+            .send-btn {
+                width: 40px;
+                height: 40px;
+                flex-shrink: 0;
+            }
+
+            /* Full-sheet scrollable modals on mobile */
+            .modal-overlay {
+                padding: 8px;
+                align-items: flex-end;
+            }
+            .modal-card, .subagent-modal-card {
+                width: 100% !important;
+                max-width: 100% !important;
+                max-height: 92dvh;
+                border-radius: 20px 20px 12px 12px;
+                padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 8px));
+                -webkit-overflow-scrolling: touch;
+            }
+            .modal-title {
+                font-size: 1rem;
+            }
+            .sch-fields-grid {
+                max-height: 52dvh;
+            }
+            .preview-frame-wrap {
+                height: 60dvh;
+            }
+
+            /* Voice call overlay optimized for 360px phones */
+            .voice-call-overlay {
+                height: 100dvh;
+                padding: 16px 12px calc(18px + env(safe-area-inset-bottom, 10px));
+                overflow-y: auto;
+            }
+            .call-orb-centerpiece {
+                margin: 8px 0;
+            }
+            #voiceOrbCanvas {
+                width: min(210px, 58vw) !important;
+                height: min(210px, 58vw) !important;
+            }
+            .call-status-pill {
+                margin-top: 12px;
+                font-size: 0.86rem;
+                text-align: center;
+            }
+            .call-subtitles {
+                margin-top: 8px;
+                font-size: 0.84rem;
+                min-height: 42px;
+                max-height: 90px;
+                overflow-y: auto;
+            }
+            .call-voice-bar {
+                border-radius: 14px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+            .call-voice-bar select {
+                max-width: 42vw;
+                font-size: 0.72rem;
+            }
+            .call-bottom-controls {
+                gap: 18px;
+                margin-bottom: 6px;
+            }
+            .call-circle-btn {
+                width: 56px;
+                height: 56px;
+                font-size: 1.2rem;
+            }
+
+            /* Wider readable message bubbles on phones */
+            .msg-bubble {
+                max-width: 90%;
+                padding: 11px 13px;
+                font-size: 0.89rem;
+            }
+            .preview-code-btn {
+                right: 84px;
+                font-size: 0.68rem;
+                padding: 4px 6px;
+            }
+            .copy-code-btn {
+                font-size: 0.68rem;
+                padding: 4px 6px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .agent-name-text {
+                max-width: 96px;
+            }
+            .model-selector-wrap {
+                max-width: 108px;
+            }
+            .model-selector-wrap select {
+                max-width: 72px;
+            }
+            .hero-title {
+                font-size: 1.32rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2132,7 +2390,7 @@
                 <i class="fa-solid fa-atom" style="color:var(--accent-cyan);"></i>
                 <span>KJRSEVA AI</span>
             </div>
-            <span class="brand-pill" id="appModeBadge">Copilot 3.0</span>
+            <span class="brand-pill" id="appModeBadge">v3.1.0</span>
         </div>
 
         <div class="sidebar-actions">
@@ -2201,6 +2459,10 @@
                 <span><i class="fa-solid fa-key" style="color:var(--accent-cyan);margin-right:8px;"></i> Free API Keys</span>
                 <i class="fa-solid fa-chevron-right" style="font-size:0.7rem;color:var(--text-muted)"></i>
             </button>
+            <button class="footer-action-btn" id="btnCheckUpdates" onclick="checkForAppUpdates(true)">
+                <span><i class="fa-solid fa-rotate" style="color:#38bdf8;margin-right:8px;"></i> Check for Updates</span>
+                <span id="sidebarVersionTag" style="font-size:0.7rem;color:var(--accent-cyan);font-weight:700;">v3.1.0</span>
+            </button>
             <button class="footer-action-btn" id="btnInstallPwa" onclick="triggerPwaInstall()" style="border-color:rgba(0,242,254,0.38);">
                 <span><i class="fa-solid fa-download" style="color:var(--accent-green);margin-right:8px;"></i> Install App (PC / Mobile)</span>
                 <i class="fa-solid fa-mobile-screen" style="font-size:0.75rem;color:var(--accent-cyan)"></i>
@@ -2213,6 +2475,18 @@
 
     <!-- ===== MAIN CHAT PANEL ===== -->
     <main class="chat-container" id="mainContainer">
+        <!-- LIVE NEW VERSION AVAILABLE BANNER -->
+        <div class="update-banner" id="updateBanner">
+            <div class="update-banner-text">
+                <i class="fa-solid fa-rocket" style="color:var(--accent-cyan);"></i>
+                <span id="updateBannerMsg"><strong>New Version Available!</strong></span>
+            </div>
+            <div class="update-banner-actions">
+                <button type="button" class="mini-btn primary" onclick="applyAppUpdate()"><i class="fa-solid fa-rotate"></i> Update Now</button>
+                <button type="button" class="mini-btn" onclick="dismissUpdateBanner()">Later</button>
+            </div>
+        </div>
+
         <!-- TOPBAR -->
         <header class="chat-topbar">
             <div class="agent-badge-group">
@@ -2403,6 +2677,17 @@
                 <span>Listening... (Speak naturally)</span>
             </div>
             <div class="call-subtitles" id="callSubtitles">"Listening to your microphone... Just speak anytime!"</div>
+        </div>
+
+        <!-- COMPACT VOICE LANGUAGE & HUMAN VOICE BAR (DEFAULT: HINDI) -->
+        <div class="call-voice-bar" id="callVoiceBar">
+            <select id="callVoiceLangSelect" onchange="onVoiceLangChange(this.value)" title="Speaking Language">
+                <option value="hi-IN" selected>🇮🇳 Hindi (Default)</option>
+                <option value="en-IN">🇮🇳 English (India)</option>
+                <option value="or-IN">🇮🇳 Odia (ଓଡ଼ିଆ)</option>
+            </select>
+            <select id="callVoiceSelect" onchange="onVoiceSelectChange(this.value)" title="Choose Human Voice"></select>
+            <button type="button" class="mini-btn" onclick="testHumanVoice()" title="Test Voice" style="padding:4px 8px;font-size:0.72rem;"><i class="fa-solid fa-volume-high"></i></button>
         </div>
 
         <!-- CALL CONTROLS -->
@@ -2880,8 +3165,10 @@
                 startNewChat();
             }
             initVoiceOrbVisualizer();
+            initHumanVoiceEngine();
             runGstCalculation();
             initPwaAndDesktop();
+            setTimeout(() => checkForAppUpdates(false), 1800);
         });
 
         document.addEventListener('keydown', function(e) {
@@ -3089,31 +3376,29 @@
             document.body.removeChild(ta);
         }
 
-        // TEXT TO SPEECH LISTENER
+        // TEXT TO SPEECH LISTENER (Natural Hindi-Default Human Voice)
         function speakTextAloud(btn) {
             if (!('speechSynthesis' in window)) {
                 showToast("Text-to-speech is not supported in this browser.");
                 return;
             }
             const bubble = btn.closest('.msg-bubble');
-            const raw = (bubble?.dataset?.rawAnswer || '').replace(/```[\s\S]*?```/g, 'Code block omitted.').replace(/[#*`_~]/g, '').trim();
+            const raw = (bubble?.dataset?.rawAnswer || '').trim();
             if (!raw) return;
             if (window.speechSynthesis.speaking && btn.dataset.speaking === '1') {
-                window.speechSynthesis.cancel();
+                cancelHumanSpeech();
                 btn.dataset.speaking = '0';
                 btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Listen';
                 return;
             }
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(raw);
-            utter.rate = 1.05;
             btn.dataset.speaking = '1';
             btn.innerHTML = '<i class="fa-solid fa-stop"></i> Stop';
-            utter.onend = utter.onerror = () => {
-                btn.dataset.speaking = '0';
-                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Listen';
-            };
-            window.speechSynthesis.speak(utter);
+            speakHumanText(raw, {
+                onEnd: () => {
+                    btn.dataset.speaking = '0';
+                    btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Listen';
+                }
+            });
         }
 
         function copyFullAnswer(btn) {
@@ -3671,7 +3956,7 @@
             recognition = new SpeechRec();
             recognition.continuous = true;
             recognition.interimResults = true;
-            recognition.lang = 'en-IN'; // Supports Indian English, easily handles Hinglish
+            recognition.lang = getVoicePrefs().lang || 'hi-IN'; // Default Hindi, supports Hinglish & English
 
             recognition.onstart = function() {
                 isListening = true;
@@ -3697,9 +3982,16 @@
                 }
 
                 if (finalTranscript.trim()) {
+                    const spoken = finalTranscript.trim();
+                    const cmdResult = tryHandleVoiceCommand(spoken);
+                    if (cmdResult.handled) {
+                        orbState = 'listening';
+                        if (cmdResult.reply) speakCallResponse(cmdResult.reply);
+                        return;
+                    }
                     orbState = 'thinking';
                     document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-brain"></i> <span>Thinking & Processing...</span>';
-                    sendMessage(finalTranscript.trim());
+                    sendMessage(spoken);
                 }
             };
 
@@ -3737,42 +4029,29 @@
 
         function speakCallResponse(text) {
             if (!('speechSynthesis' in window)) return;
-
             stopCallSpeechRecognition();
-            window.speechSynthesis.cancel();
-
-            // Strip code blocks and markdown for clean speech
-            const cleanSpeech = text
-                .replace(/<think>[\s\S]*?<\/think>/gi, '')
-                .replace(/```[\s\S]*?```/g, 'Code block omitted.')
-                .replace(/[#*`_~]/g, '')
-                .trim();
-
-            const utter = new SpeechSynthesisUtterance(cleanSpeech);
-            utter.rate = 1.05;
-
-            utter.onstart = function() {
-                isSpeaking = true;
-                orbState = 'speaking';
-                document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-volume-high"></i> <span>KJRSEVA AI Speaking...</span>';
-                document.getElementById('callSubtitles').innerText = cleanSpeech.length > 180 ? cleanSpeech.slice(0, 180) + '...' : cleanSpeech;
-            };
-
-            utter.onend = utter.onerror = function() {
-                isSpeaking = false;
-                if (!inCallMode) return;
-                if (isCallMuted) {
-                    orbState = 'idle';
-                    document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>Microphone Muted</span>';
-                } else {
-                    orbState = 'listening';
-                    document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Listening to your voice...</span>';
-                    document.getElementById('callSubtitles').innerText = 'Speak anytime...';
-                    startCallSpeechRecognition();
+            const clean = cleanTextForHumanSpeech(text);
+            speakHumanText(text, {
+                onStart: () => {
+                    isSpeaking = true;
+                    orbState = 'speaking';
+                    document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-volume-high"></i> <span>KJRSEVA AI Speaking...</span>';
+                    document.getElementById('callSubtitles').innerText = clean.length > 200 ? clean.slice(0, 200) + '...' : clean;
+                },
+                onEnd: () => {
+                    isSpeaking = false;
+                    if (!inCallMode) return;
+                    if (isCallMuted) {
+                        orbState = 'idle';
+                        document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>Microphone Muted</span>';
+                    } else {
+                        orbState = 'listening';
+                        document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Sun raha hoon... boliye</span>';
+                        document.getElementById('callSubtitles').innerText = 'Aap bol sakte hain...';
+                        startCallSpeechRecognition();
+                    }
                 }
-            };
-
-            window.speechSynthesis.speak(utter);
+            });
         }
 
         function handleOrbClick() {
@@ -3782,9 +4061,7 @@
         }
 
         function interruptCallSpeaker() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
+            cancelHumanSpeech();
             isSpeaking = false;
             if (isCallMuted) {
                 orbState = 'idle';
@@ -3870,11 +4147,16 @@
 
             const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
             inputSpeechRec = new Rec();
-            inputSpeechRec.lang = 'en-IN';
+            inputSpeechRec.lang = getVoicePrefs().lang || 'hi-IN';
             inputSpeechRec.onstart = () => micIcon.style.color = 'var(--accent-rose)';
             inputSpeechRec.onresult = (evt) => {
-                const text = evt.results[0][0].transcript;
-                document.getElementById('chatInput').value += (document.getElementById('chatInput').value ? ' ' : '') + text;
+                const spoken = evt.results[0][0].transcript.trim();
+                const cmdResult = tryHandleVoiceCommand(spoken);
+                if (cmdResult.handled) {
+                    if (cmdResult.reply) showToast(cmdResult.reply, 3600);
+                    return;
+                }
+                document.getElementById('chatInput').value += (document.getElementById('chatInput').value ? ' ' : '') + spoken;
                 autoResizeTextarea(document.getElementById('chatInput'));
             };
             inputSpeechRec.onend = () => {
@@ -4813,10 +5095,14 @@ ${buildSystemPrompt('kjr_copilot').split('[LONG-TERM USER MEMORY]')[1] ? '[LONG-
                 ? `\n\n[DOMAIN CONTEXT]\nUser operates KJR Seva Kendra (CSC / Digital Seva, Kendujhar, Odisha) and Rajashree Market Place (Paints HSN 3208, Putty 3214, CPVC/PVC Pipes 3917, Taps/Valves 8481, Sanitaryware 6910; Odisha GST state code 21). Prefer practical, accurate Indian/Odisha guidance; include Odia (ଓଡ଼ିଆ) script cleanly when bilingual output is requested. Never fabricate official fees—mark rates as "verify current portal/CA rate" if uncertain.`
                 : '';
             const mems = getMemories();
+            const voicePrefs = getVoicePrefs();
+            const voiceStyleBlock = inCallMode
+                ? `\n\n[LIVE HUMAN VOICE MODE]\nThe user is speaking with you live on a voice call. Reply naturally like a warm, helpful human assistant in ${voicePrefs.lang === 'hi-IN' ? 'natural conversational Hindi (हिन्दी or simple Hinglish if they mix English)' : voicePrefs.lang === 'or-IN' ? 'natural Odia (ଓଡ଼ିଆ)' : 'natural Indian English'}. Keep answers concise (2–4 short spoken sentences), avoid markdown symbols, tables, asterisks, and code blocks unless explicitly asked.`
+                : '';
             const memBlock = mems.length
                 ? `\n\n[LONG-TERM USER MEMORY]\n${mems.map(m => `- ${m}`).join('\n')}`
                 : '';
-            return base + domainPack + memBlock;
+            return base + domainPack + voiceStyleBlock + memBlock;
         }
 
         // Safe arithmetic evaluator (no eval of arbitrary JS!)
@@ -5749,6 +6035,507 @@ IMPORTANT RULES:
             });
         }
 
+
+
+        // ===== v3.1 NATURAL HUMAN VOICE ENGINE (DEFAULT: HINDI hi-IN) + VOICE COMMAND ROUTER =====
+        const VOICE_PREFS_KEY = 'kjrseva_voice_prefs';
+        let activeSpeechToken = 0;
+        let cachedVoices = [];
+
+        function getVoicePrefs() {
+            const defaults = { lang: 'hi-IN', voiceName: '', rate: 0.98, pitch: 1.0 };
+            try {
+                const raw = localStorage.getItem(VOICE_PREFS_KEY);
+                return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+            } catch (e) {
+                return defaults;
+            }
+        }
+
+        function saveVoicePrefs(patch) {
+            const next = { ...getVoicePrefs(), ...patch };
+            try { localStorage.setItem(VOICE_PREFS_KEY, JSON.stringify(next)); } catch (e) {}
+            return next;
+        }
+
+        function scoreVoiceForLang(voice, targetLang) {
+            const vLang = (voice.lang || '').toLowerCase();
+            const vName = (voice.name || '').toLowerCase();
+            const tLow = (targetLang || 'hi-IN').toLowerCase();
+            const prefix = tLow.split('-')[0];
+            let score = 0;
+
+            if (vLang === tLow) score += 100;
+            else if (vLang.startsWith(prefix)) score += 70;
+            else if (prefix === 'or' && vLang.startsWith('hi')) score += 45; // graceful Hindi fallback for Odia
+            else if (vLang.includes('en-in')) score += 20;
+            else return -1;
+
+            // Strongly prefer realistic neural / online / Google human voices over robotic desktop voices
+            if (/natural|neural|online/i.test(vName)) score += 60;
+            if (/swara|madhur|neerja|prabhat|ananya|kavya|aarav/i.test(vName)) score += 50; // Top Indian natural voices
+            if (/google.*(हिन्दी|hindi|india)/i.test(vName)) score += 45;
+            if (/google/i.test(vName)) score += 25;
+            if (/kalpana|hemant|heera|ravi/i.test(vName)) score += 15;
+            if (/espeak|festival|desktop/i.test(vName)) score -= 20;
+            return score;
+        }
+
+        function pickBestHumanVoice(lang = 'hi-IN', preferredName = '') {
+            const list = cachedVoices.length ? cachedVoices : (('speechSynthesis' in window && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : []);
+            if (!list || !list.length) return null;
+            if (preferredName) {
+                const exact = list.find(v => v.name === preferredName);
+                if (exact) return exact;
+            }
+            let best = null;
+            let bestScore = -999;
+            for (const v of list) {
+                const s = scoreVoiceForLang(v, lang);
+                if (s > bestScore) {
+                    bestScore = s;
+                    best = v;
+                }
+            }
+            return bestScore > 0 ? best : null;
+        }
+
+        function populateVoiceSelects() {
+            if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return;
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+            const prefs = getVoicePrefs();
+            const langSelIds = ['callVoiceLangSelect', 'brainVoiceLangSelect'];
+            langSelIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = prefs.lang || 'hi-IN';
+            });
+            const rateSlider = document.getElementById('voiceRateSlider');
+            const rateLabel = document.getElementById('voiceRateLabel');
+            if (rateSlider) rateSlider.value = prefs.rate || 0.98;
+            if (rateLabel) rateLabel.textContent = `${Number(prefs.rate || 0.98).toFixed(2)}x`;
+
+            // Sort candidate voices by naturalness score for current language
+            const ranked = cachedVoices
+                .map(v => ({ v, s: scoreVoiceForLang(v, prefs.lang) }))
+                .filter(x => x.s >= 0)
+                .sort((a, b) => b.s - a.s);
+            const finalVoices = ranked.length ? ranked.map(x => x.v) : cachedVoices;
+
+            ['callVoiceSelect', 'brainVoiceSelect'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = '';
+                const autoOpt = document.createElement('option');
+                autoOpt.value = '';
+                const best = pickBestHumanVoice(prefs.lang, '');
+                autoOpt.textContent = best ? `Auto Best: ${best.name.slice(0, 26)}` : 'Auto Best Human Voice';
+                el.appendChild(autoOpt);
+                finalVoices.slice(0, 20).forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.name;
+                    opt.textContent = `${v.name.slice(0, 28)} (${v.lang})`;
+                    el.appendChild(opt);
+                });
+                el.value = prefs.voiceName || '';
+            });
+        }
+
+        function initHumanVoiceEngine() {
+            populateVoiceSelects();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = populateVoiceSelects;
+            }
+        }
+
+        function onVoiceLangChange(lang) {
+            saveVoicePrefs({ lang: lang || 'hi-IN', voiceName: '' });
+            populateVoiceSelects();
+            if (inCallMode && recognition) {
+                stopCallSpeechRecognition();
+                if (!isSpeaking && !isCallMuted) startCallSpeechRecognition();
+            }
+            const label = lang === 'hi-IN' ? 'Hindi (Default)' : lang === 'or-IN' ? 'Odia' : 'Indian English';
+            showToast(`Voice set to ${label}`);
+        }
+
+        function onVoiceSelectChange(voiceName) {
+            saveVoicePrefs({ voiceName: voiceName || '' });
+            ['callVoiceSelect', 'brainVoiceSelect'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.value !== (voiceName || '')) el.value = voiceName || '';
+            });
+        }
+
+        function onVoiceRateChange(val) {
+            const rate = Math.max(0.8, Math.min(1.25, parseFloat(val) || 0.98));
+            saveVoicePrefs({ rate });
+            const lbl = document.getElementById('voiceRateLabel');
+            if (lbl) lbl.textContent = `${rate.toFixed(2)}x`;
+        }
+
+        function cleanTextForHumanSpeech(raw) {
+            const prefs = getVoicePrefs();
+            const isHindi = (prefs.lang || 'hi-IN').startsWith('hi');
+            return String(raw || '')
+                .replace(/<think>[\s\S]*?<\/think>/gi, '')
+                .replace(/```[\s\S]*?```/g, isHindi ? 'कोड स्क्रीन पर दिखाया गया है।' : 'Code is shown on screen.')
+                .replace(/https?:\/\/\S+/g, '')
+                .replace(/\|[-:\s]+\|/g, ' ')
+                .replace(/[#*`_~>|[\]()]/g, ' ')
+                .replace(/₹\s*/g, isHindi ? 'रुपये ' : 'rupees ')
+                .replace(/%/g, isHindi ? ' प्रतिशत' : ' percent')
+                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function splitIntoNaturalChunks(text, maxLen = 190) {
+            const sentences = String(text || '').split(/(?<=[।.!?])\s+/).filter(Boolean);
+            const chunks = [];
+            let buf = '';
+            for (const s of sentences) {
+                if ((buf + ' ' + s).trim().length <= maxLen) {
+                    buf = (buf + ' ' + s).trim();
+                } else {
+                    if (buf) chunks.push(buf);
+                    if (s.length <= maxLen) {
+                        buf = s;
+                    } else {
+                        for (let i = 0; i < s.length; i += maxLen) {
+                            chunks.push(s.slice(i, i + maxLen));
+                        }
+                        buf = '';
+                    }
+                }
+            }
+            if (buf) chunks.push(buf);
+            return chunks;
+        }
+
+        function cancelHumanSpeech() {
+            activeSpeechToken++;
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+        }
+
+        function speakHumanText(rawText, callbacks = {}) {
+            if (!('speechSynthesis' in window)) {
+                callbacks.onEnd?.();
+                return;
+            }
+            cancelHumanSpeech();
+            const token = activeSpeechToken;
+            const prefs = getVoicePrefs();
+            const cleaned = cleanTextForHumanSpeech(rawText);
+            if (!cleaned) {
+                callbacks.onEnd?.();
+                return;
+            }
+            const chunks = splitIntoNaturalChunks(cleaned, 190);
+            const voice = pickBestHumanVoice(prefs.lang, prefs.voiceName);
+            let idx = 0;
+
+            const speakNext = () => {
+                if (token !== activeSpeechToken) return;
+                if (idx >= chunks.length) {
+                    callbacks.onEnd?.();
+                    return;
+                }
+                const utter = new SpeechSynthesisUtterance(chunks[idx++]);
+                utter.lang = voice?.lang || prefs.lang || 'hi-IN';
+                if (voice) utter.voice = voice;
+                utter.rate = prefs.rate || 0.98;
+                utter.pitch = prefs.pitch || 1.0;
+                if (idx === 1) {
+                    utter.onstart = () => {
+                        if (token === activeSpeechToken) callbacks.onStart?.();
+                    };
+                }
+                utter.onend = () => {
+                    if (token !== activeSpeechToken) return;
+                    setTimeout(speakNext, 90); // natural breath pause between sentences
+                };
+                utter.onerror = () => {
+                    if (token !== activeSpeechToken) return;
+                    callbacks.onEnd?.();
+                };
+                window.speechSynthesis.speak(utter);
+            };
+            speakNext();
+        }
+
+        function testHumanVoice() {
+            const prefs = getVoicePrefs();
+            const sample = prefs.lang === 'hi-IN'
+                ? 'नमस्ते! मैं केजेआर सेवा एआई हूँ। बताइए, आज मैं आपकी क्या मदद कर सकता हूँ?'
+                : prefs.lang === 'or-IN'
+                    ? 'ନମସ୍କାର! ମୁଁ KJR ସେବା AI। କୁହନ୍ତୁ, ଆଜି ମୁଁ ଆପଣଙ୍କୁ କିପରି ସାହାଯ୍ୟ କରିବି?'
+                    : 'Hello! I am KJR Seva AI. Tell me what I can do for you today!';
+            speakHumanText(sample);
+        }
+
+        // REAL HANDS-FREE VOICE COMMAND ACTION ROUTER (English + Hindi + Hinglish!)
+        function tryHandleVoiceCommand(spokenText) {
+            const s = String(spokenText || '').trim();
+            const low = s.toLowerCase();
+            if (!low) return { handled: false };
+
+            // End call / stop listening
+            if (/(end call|hang up|close call|call band|band karo call|bye jarvis|stop call)/i.test(low)) {
+                if (inCallMode) endVoiceCallMode();
+                return { handled: true, reply: 'ठीक है, कॉल बंद कर दिया।' };
+            }
+            // Mute mic
+            if (/(mute mic|mute karo|chup raho|mic band)/i.test(low) && inCallMode && !isCallMuted) {
+                toggleCallMute();
+                return { handled: true, reply: '' };
+            }
+            // Open Odisha Scholarship Studio
+            if (/(scholarship|छात्रवृत्ति|skolarship)/i.test(s) && /(open|kholo|show|start|chalu|खोलो|खोल)/i.test(s)) {
+                if (inCallMode) endVoiceCallMode();
+                openScholarshipModal();
+                return { handled: true, reply: 'ओडिशा स्कॉलरशिप स्टूडियो खोल दिया।' };
+            }
+            // Open MKSY / Odisha Portal
+            if (/(mksy|kalakar)/i.test(low)) {
+                window.open('https://mksy.in/', '_blank', 'noopener');
+                return { handled: true, reply: 'मुख्यमंत्री कलाकार सहायता योजना पोर्टल खोल दिया।' };
+            }
+            // Open GST Calculator
+            if (/(gst calculator|calculator|कैलकुलेटर|calc open)/i.test(s) && /(open|kholo|show|chalu|खोलो|खोल)/i.test(s)) {
+                if (inCallMode) endVoiceCallMode();
+                openGstCalculator();
+                return { handled: true, reply: 'जीएसटी कैलकुलेटर खोल दिया।' };
+            }
+            // Open Auto Sub-Agents Studio
+            if (/(sub[\s-]*agent|auto[\s-]*agent|mission control|सब एजेंट)/i.test(s) && /(open|kholo|show|start|run|chalao|खोलो|चलाओ)/i.test(s)) {
+                if (inCallMode) endVoiceCallMode();
+                openSubAgentModal();
+                return { handled: true, reply: 'ऑटो सब-एजेंट स्टूडियो खोल दिया।' };
+            }
+            // Open Camera Vision Scanner
+            if (/(camera|photo khicho|scan karo|कैमरा|फोटो खींचो)/i.test(s) && /(open|kholo|start|khicho|karo|खोलो|खींचो)/i.test(s)) {
+                if (inCallMode) endVoiceCallMode();
+                openCameraVisionModal();
+                return { handled: true, reply: 'कैमरा स्कैनर खोल दिया।' };
+            }
+            // Self-Check & Auto-Heal
+            if (/(self\s*check|diagnostic|check defect|check app|चेक करो)/i.test(s)) {
+                if (inCallMode) endVoiceCallMode();
+                openBrainModal();
+                const sc = runSelfCheck();
+                return { handled: true, reply: `सेल्फ चेक पूरा हो गया। ${sc.healed > 0 ? sc.healed + ' समस्या ठीक की गई।' : 'सब ठीक है।'}` };
+            }
+            // Check for Updates
+            if (/(check.*update|update check|new version|अपडेट चेक)/i.test(s)) {
+                checkForAppUpdates(true);
+                return { handled: true, reply: 'नया अपडेट चेक कर रहा हूँ।' };
+            }
+            // New Chat
+            if (/(new chat|naya chat|नया चैट|start fresh)/i.test(s)) {
+                startNewChat();
+                return { handled: true, reply: 'नया चैट शुरू कर दिया।' };
+            }
+            // Switch AI Model by voice
+            if (/(switch|change|use|set).*(helium|hydrogen|offline|groq|openrouter)/i.test(low)) {
+                const sel = document.getElementById('modelSelector');
+                if (sel) {
+                    if (low.includes('helium')) sel.value = 'gemini:gemini-helium';
+                    else if (low.includes('hydrogen')) sel.value = 'gemini:gemini-4-hydrogen';
+                    else if (low.includes('offline')) sel.value = 'mock:kjrseva-offline';
+                    else if (low.includes('groq')) sel.value = 'groq:llama-3.3-70b-versatile';
+                    else if (low.includes('openrouter')) sel.value = 'openrouter:openrouter/free';
+                    onModelSelectionChange();
+                    return { handled: true, reply: `मॉडल बदल दिया गया है।` };
+                }
+            }
+            // Remember / Yaad rakho
+            const memMatch = s.match(/(?:yaad rakho|remember(?:\s+that)?|याद रखो)\s+(.+)/i);
+            if (memMatch && memMatch[1].trim()) {
+                addMemoryFact(memMatch[1].trim());
+                return { handled: true, reply: 'मैंने इसे हमेशा के लिए याद रख लिया है।' };
+            }
+            return { handled: false };
+        }
+
+        // ===== v3.0 LIVE AUTO-UPDATE NOTIFIER & NEW-PC BACKUP/RESTORE =====
+        const APP_VERSION = '3.1.0';
+        const UPDATE_CHECK_URL = 'https://zipbodo-wq.github.io/kjrseva-ai/version.json';
+        const RELEASES_URL = 'https://github.com/zipbodo-wq/kjrseva-ai/releases';
+        let latestAvailableUpdate = null;
+
+        function compareVersions(vA, vB) {
+            const a = String(vA || '0.0.0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const b = String(vB || '0.0.0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const len = Math.max(a.length, b.length, 3);
+            for (let i = 0; i < len; i++) {
+                const da = a[i] || 0;
+                const db = b[i] || 0;
+                if (da > db) return 1;
+                if (da < db) return -1;
+            }
+            return 0;
+        }
+
+        async function checkForAppUpdates(manual = false) {
+            const tag = document.getElementById('sidebarVersionTag');
+            if (manual && tag) tag.textContent = 'Checking...';
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 4500);
+                let res;
+                try {
+                    res = await fetch(`${UPDATE_CHECK_URL}?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+                } finally {
+                    clearTimeout(timer);
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const remoteVer = String(data.version || '').trim();
+                if (!remoteVer) throw new Error('Missing version field');
+
+                if (compareVersions(remoteVer, APP_VERSION) > 0) {
+                    latestAvailableUpdate = data;
+                    const msgEl = document.getElementById('updateBannerMsg');
+                    const banner = document.getElementById('updateBanner');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<strong>New Version v${escapeHtml(remoteVer)} Available!</strong> <span style="color:#cbd5e1;">(You have v${escapeHtml(APP_VERSION)}) ${escapeHtml((data.notes || '').slice(0, 95))}</span>`;
+                    }
+                    if (banner) banner.classList.add('show');
+                    if (tag) tag.textContent = `v${remoteVer} NEW!`;
+                    if (manual) showToast(`New version v${remoteVer} available! Click "Update Now".`, 4000);
+                } else {
+                    latestAvailableUpdate = null;
+                    if (tag) tag.textContent = `v${APP_VERSION}`;
+                    if (manual) showToast(`✅ You are on the latest version (v${APP_VERSION})!`);
+                }
+            } catch (e) {
+                if (tag) tag.textContent = `v${APP_VERSION}`;
+                if (manual) showToast('Update check unavailable right now (offline or version.json not yet uploaded).', 3800);
+            }
+        }
+
+        function dismissUpdateBanner() {
+            const banner = document.getElementById('updateBanner');
+            if (banner) banner.classList.remove('show');
+        }
+
+        async function applyAppUpdate() {
+            // Inside Electron Desktop .exe -> open GitHub Releases to download latest installer
+            if (window.kjrDesktop && window.kjrDesktop.isElectron) {
+                const targetUrl = (latestAvailableUpdate && latestAvailableUpdate.releasesUrl) || RELEASES_URL;
+                window.open(targetUrl, '_blank', 'noopener');
+                showToast('Opened Releases page — download the latest KJRSEVA AI .exe installer!', 4500);
+                return;
+            }
+            // On Web / PWA -> clear old SW caches, update SW, and reload fresh!
+            showToast('Updating to latest version...');
+            try {
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map(r => r.update()));
+                }
+            } catch (e) {}
+            const target = new URL(window.location.href);
+            target.searchParams.set('v', (latestAvailableUpdate && latestAvailableUpdate.version) || Date.now());
+            window.location.replace(target.toString());
+        }
+
+        // Export full app data backup (safe for moving to a new PC; API keys excluded by default!)
+        function exportAppBackup() {
+            const includeKeys = !!document.getElementById('chkIncludeKeysInBackup')?.checked;
+            const payload = {
+                app: 'KJRSEVA AI',
+                version: APP_VERSION,
+                exportedAt: new Date().toISOString(),
+                data: {
+                    kjrseva_ai_sessions: chatSessions,
+                    kjrseva_long_term_memory: getMemories(),
+                    kjrseva_brain_settings: getBrainSettings(),
+                    kjrseva_selected_model: localStorage.getItem('kjrseva_selected_model') || 'gemini:gemini-helium'
+                }
+            };
+            if (includeKeys) {
+                payload.keys = {
+                    jarvis_gemini_key: localStorage.getItem('jarvis_gemini_key') || '',
+                    jarvis_openrouter_key: localStorage.getItem('jarvis_openrouter_key') || '',
+                    jarvis_groq_key: localStorage.getItem('jarvis_groq_key') || ''
+                };
+            }
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kjrseva_ai_backup_v${APP_VERSION}_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(includeKeys ? 'Backup exported (WITH API keys — keep private!).' : 'Backup exported safely (without API keys).', 3800);
+        }
+
+        // Restore backup safely (MERGES chats & memory — never deletes existing data!)
+        function importAppBackup(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (!parsed || parsed.app !== 'KJRSEVA AI' || !parsed.data) {
+                        throw new Error('Invalid KJRSEVA AI backup file.');
+                    }
+                    let mergedChats = 0;
+                    if (parsed.data.kjrseva_ai_sessions && typeof parsed.data.kjrseva_ai_sessions === 'object') {
+                        Object.keys(parsed.data.kjrseva_ai_sessions).forEach(id => {
+                            if (!chatSessions[id]) {
+                                chatSessions[id] = parsed.data.kjrseva_ai_sessions[id];
+                                mergedChats++;
+                            }
+                        });
+                        saveChatHistory();
+                    }
+                    let mergedMem = 0;
+                    if (Array.isArray(parsed.data.kjrseva_long_term_memory)) {
+                        const existing = getMemories();
+                        parsed.data.kjrseva_long_term_memory.forEach(m => {
+                            if (m && !existing.includes(m)) {
+                                existing.push(m);
+                                mergedMem++;
+                            }
+                        });
+                        setMemories(existing);
+                    }
+                    if (parsed.data.kjrseva_brain_settings) {
+                        localStorage.setItem(BRAIN_SETTINGS_KEY, JSON.stringify(parsed.data.kjrseva_brain_settings));
+                        loadBrainSettings();
+                    }
+                    if (parsed.data.kjrseva_selected_model) {
+                        localStorage.setItem('kjrseva_selected_model', parsed.data.kjrseva_selected_model);
+                        restoreSelectedModel();
+                    }
+                    if (parsed.keys && typeof parsed.keys === 'object') {
+                        if (parsed.keys.jarvis_gemini_key) localStorage.setItem('jarvis_gemini_key', parsed.keys.jarvis_gemini_key);
+                        if (parsed.keys.jarvis_openrouter_key) localStorage.setItem('jarvis_openrouter_key', parsed.keys.jarvis_openrouter_key);
+                        if (parsed.keys.jarvis_groq_key) localStorage.setItem('jarvis_groq_key', parsed.keys.jarvis_groq_key);
+                        loadSavedKeys();
+                    }
+                    renderCurrentChat();
+                    renderHistoryList();
+                    showToast(`Restored safely: +${mergedChats} chat(s), +${mergedMem} memory fact(s). Existing data preserved!`, 4500);
+                } catch (err) {
+                    showToast('Restore failed: ' + err.message, 4200);
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
         // ===== PWA INSTALL ENGINE (PC + ANDROID + iOS) & ELECTRON BRIDGE =====
         let deferredInstallPrompt = null;
 
@@ -5758,7 +6545,7 @@ IMPORTANT RULES:
 
             // Detect Electron Windows Desktop App
             if (window.kjrDesktop && window.kjrDesktop.isElectron) {
-                if (badge) badge.textContent = 'Desktop App';
+                if (badge) badge.textContent = `Desktop v${APP_VERSION}`;
                 if (installBtn) installBtn.style.display = 'none';
                 return;
             }
@@ -5875,6 +6662,47 @@ IMPORTANT RULES:
                 <div class="memory-list" id="memoryList"></div>
             </div>
 
+            <div class="subagent-panel" style="margin-bottom:12px;">
+                <div class="subagent-panel-title">
+                    <span><i class="fa-solid fa-microphone-lines" style="color:var(--accent-cyan);"></i> Human Voice &amp; Spoken Commands</span>
+                    <button type="button" class="mini-btn" onclick="testHumanVoice()"><i class="fa-solid fa-volume-high"></i> Test Voice</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                    <div>
+                        <label style="font-size:0.7rem;color:var(--text-muted);font-weight:700;">Default Voice Language</label>
+                        <select class="form-input" id="brainVoiceLangSelect" onchange="onVoiceLangChange(this.value)" style="padding:6px 8px;font-size:0.8rem;">
+                            <option value="hi-IN" selected>🇮🇳 Hindi (हिन्दी - Default)</option>
+                            <option value="en-IN">🇮🇳 Indian English</option>
+                            <option value="or-IN">🇮🇳 Odia (ଓଡ଼ିଆ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.7rem;color:var(--text-muted);font-weight:700;">Speaking Speed (<span id="voiceRateLabel">0.98x</span>)</label>
+                        <input type="range" id="voiceRateSlider" min="0.8" max="1.25" step="0.02" value="0.98" oninput="onVoiceRateChange(this.value)" style="width:100%;margin-top:8px;accent-color:var(--accent-cyan);">
+                    </div>
+                </div>
+                <select class="form-input" id="brainVoiceSelect" onchange="onVoiceSelectChange(this.value)" style="padding:6px 8px;font-size:0.78rem;margin-bottom:6px;"></select>
+                <div style="font-size:0.72rem;color:var(--text-muted);line-height:1.45;">
+                    <strong style="color:#a7f3d0;">Try saying (Hindi / English / Hinglish):</strong>
+                    "Scholarship kholo" · "GST calculator kholo" · "Sub-agent kholo" · "Camera kholo" · "Self check karo" · "MKSY kholo" · "Remember ..." · "Naya chat" · "Update check karo" · "End call"
+                </div>
+            </div>
+            <div class="subagent-panel" style="margin-bottom:12px;">
+                <div class="subagent-panel-title">
+                    <span><i class="fa-solid fa-cloud-arrow-down" style="color:var(--accent-green);"></i> Move to New PC / Backup &amp; Restore</span>
+                    <span style="font-size:0.68rem;color:var(--text-muted);">Chats · Memory · Settings</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                    <button type="button" class="mini-btn" onclick="exportAppBackup()"><i class="fa-solid fa-download"></i> Export Backup (.json)</button>
+                    <label for="importBackupInput" class="mini-btn" style="cursor:pointer;"><i class="fa-solid fa-upload"></i> Restore Backup</label>
+                    <input type="file" id="importBackupInput" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" onchange="importAppBackup(event)">
+                    <button type="button" class="mini-btn" onclick="checkForAppUpdates(true)"><i class="fa-solid fa-rotate"></i> Check Update</button>
+                </div>
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-muted);cursor:pointer;">
+                    <input type="checkbox" id="chkIncludeKeysInBackup" style="accent-color:var(--accent-amber);">
+                    <span>Include API keys in export (leave OFF if sharing/sending via WhatsApp or email)</span>
+                </label>
+            </div>
             <div class="subagent-panel" style="margin-bottom:12px;">
                 <div class="subagent-panel-title">
                     <span><i class="fa-solid fa-stethoscope" style="color:var(--accent-cyan);"></i> App Self-Check &amp; Auto-Heal</span>
