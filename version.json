@@ -1,7 +1,7 @@
 {
-  "version": "4.2.0",
+  "version": "4.2.1",
   "releasedAt": "2026-12-26",
-  "notes": "Clean Simple UI + Full Jarvis CX Support Suite (v4.2.0): Sentiment badges, SLA & analytics KPIs, Quick Reply Macros, Verified Price List, CSV/TXT Knowledge Importer & Customer History Lookup.",
+  "notes": "Voice Reply Fix (v4.2.1): Unlocks audio on tap, shows reply subtitles immediately, auto-retries default device voice if Google/online Hindi voice hangs, and prevents mic/speaking deadlock.",
   "webUrl": "https://zipbodo-wq.github.io/kjrseva-ai/",
   "releasesUrl": "https://github.com/zipbodo-wq/kjrseva-ai/releases",
   "previousVersions": [

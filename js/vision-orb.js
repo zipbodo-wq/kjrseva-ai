@@ -384,6 +384,11 @@ function clearMicTimers() {
 function submitSpokenPhrase(rawPhrase) {
     const spoken = String(rawPhrase || '').trim();
     if (!spoken || !inCallMode || isSpeaking || isCallMuted) return;
+    if (isGenerating) {
+        const st = document.getElementById('callStatusText');
+        if (st) st.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> <span>Ek second, jawaab aa raha hai...</span>';
+        return;
+    }
     // Duplicate guard (Android Chrome sometimes emits the same final phrase twice)
     const now = Date.now();
     if (spoken.toLowerCase() === lastUtteranceText && (now - lastUtteranceTime) < 2500) {
@@ -418,6 +423,7 @@ function startVoiceCallMode() {
     inCallMode = true;
     isCallMuted = false;
     isSpeaking = false;
+    if (typeof unlockHumanSpeech === 'function') unlockHumanSpeech();
     micPermissionDenied = false;
     lastUtteranceText = '';
     lastUtteranceTime = 0;
@@ -608,26 +614,41 @@ function stopCallSpeechRecognition() {
 }
 
 function speakCallResponse(text) {
-    if (!('speechSynthesis' in window)) return;
     stopCallSpeechRecognition();
     const clean = cleanTextForHumanSpeech(text);
+    const shortSub = clean.length > 220 ? clean.slice(0, 220) + '...' : (clean || String(text || '').slice(0, 220));
+    const subEl = document.getElementById('callSubtitles');
+    const stEl = document.getElementById('callStatusText');
+    // Always display AI reply immediately even if browser blocks or lacks speech audio!
+    if (subEl && shortSub) subEl.innerText = shortSub;
+
+    if (!('speechSynthesis' in window)) {
+        isSpeaking = false;
+        orbState = 'listening';
+        if (stEl) stEl.innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Audio unavailable — reply shown above</span>';
+        setTimeout(() => { if (inCallMode && !isCallMuted && !isSpeaking) startCallSpeechRecognition(); }, 800);
+        return;
+    }
+    isSpeaking = true;
+    orbState = 'speaking';
+    if (stEl) stEl.innerHTML = '<i class="fa-solid fa-volume-high"></i> <span>KJRSEVA AI Speaking...</span>';
+
     speakHumanText(text, {
         onStart: () => {
             isSpeaking = true;
             orbState = 'speaking';
-            document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-volume-high"></i> <span>KJRSEVA AI Speaking...</span>';
-            document.getElementById('callSubtitles').innerText = clean.length > 200 ? clean.slice(0, 200) + '...' : clean;
+            if (stEl) stEl.innerHTML = '<i class="fa-solid fa-volume-high"></i> <span>KJRSEVA AI Speaking...</span>';
+            if (subEl && shortSub) subEl.innerText = shortSub;
         },
         onEnd: () => {
             isSpeaking = false;
             if (!inCallMode) return;
             if (isCallMuted) {
                 orbState = 'idle';
-                document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>Microphone Muted</span>';
+                if (stEl) stEl.innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>Microphone Muted</span>';
             } else {
                 orbState = 'listening';
-                document.getElementById('callStatusText').innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Sun raha hoon... boliye</span>';
-                document.getElementById('callSubtitles').innerText = 'Aap bol sakte hain...';
+                if (stEl) stEl.innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Sun raha hoon... boliye</span>';
                 startCallSpeechRecognition();
             }
         }
@@ -635,6 +656,7 @@ function speakCallResponse(text) {
 }
 
 function handleOrbClick() {
+    if (typeof unlockHumanSpeech === 'function') unlockHumanSpeech();
     if (isSpeaking) {
         interruptCallSpeaker();
     } else if (!isCallMuted) {

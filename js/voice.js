@@ -182,6 +182,19 @@ function cancelHumanSpeech() {
     }
 }
 
+function unlockHumanSpeech() {
+    if (!('speechSynthesis' in window)) return;
+    try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        if (typeof SpeechSynthesisUtterance !== 'undefined') {
+            const warm = new SpeechSynthesisUtterance('');
+            warm.volume = 0;
+            warm.lang = getVoicePrefs().lang || 'hi-IN';
+            window.speechSynthesis.speak(warm);
+        }
+    } catch (e) {}
+}
+
 function speakHumanText(rawText, callbacks = {}) {
     if (!('speechSynthesis' in window)) {
         callbacks.onEnd?.();
@@ -196,36 +209,98 @@ function speakHumanText(rawText, callbacks = {}) {
         return;
     }
     const chunks = splitIntoNaturalChunks(cleaned, 190);
-    const voice = pickBestHumanVoice(prefs.lang, prefs.voiceName);
+    const preferredVoice = pickBestHumanVoice(prefs.lang, prefs.voiceName);
     let idx = 0;
+    let startedOnce = false;
+    let chunkTimer = null;
+    let watchdogTimer = null;
 
-    const speakNext = () => {
-        if (token !== activeSpeechToken) return;
-        if (idx >= chunks.length) {
-            callbacks.onEnd?.();
-            return;
+    const clearChunkTimers = () => {
+        if (chunkTimer) { clearTimeout(chunkTimer); chunkTimer = null; }
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+    };
+
+    const fireStart = () => {
+        if (!startedOnce && token === activeSpeechToken) {
+            startedOnce = true;
+            callbacks.onStart?.();
         }
-        const utter = new SpeechSynthesisUtterance(chunks[idx++]);
-        utter.lang = voice?.lang || prefs.lang || 'hi-IN';
-        if (voice) utter.voice = voice;
+    };
+
+    const finishAll = () => {
+        clearChunkTimers();
+        if (token === activeSpeechToken) callbacks.onEnd?.();
+    };
+
+    const speakChunk = (chunkText, voiceToUse, isRetry) => {
+        if (token !== activeSpeechToken) return;
+        clearChunkTimers();
+        let settled = false;
+        let nativeStarted = false;
+        const doneChunk = () => {
+            if (settled || token !== activeSpeechToken) return;
+            settled = true;
+            clearChunkTimers();
+            idx++;
+            if (idx >= chunks.length) finishAll();
+            else setTimeout(() => speakChunk(chunks[idx], preferredVoice, false), 90);
+        };
+
+        try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        } catch (e) {}
+
+        const utter = new SpeechSynthesisUtterance(chunkText);
+        utter.lang = voiceToUse?.lang || prefs.lang || 'hi-IN';
+        if (voiceToUse) utter.voice = voiceToUse;
         utter.rate = prefs.rate || 0.98;
         utter.pitch = prefs.pitch || 1.0;
-        if (idx === 1) {
-            utter.onstart = () => {
-                if (token === activeSpeechToken) callbacks.onStart?.();
-            };
-        }
-        utter.onend = () => {
+
+        utter.onstart = () => {
             if (token !== activeSpeechToken) return;
-            setTimeout(speakNext, 90); // natural breath pause between sentences
+            nativeStarted = true;
+            if (chunkTimer) { clearTimeout(chunkTimer); chunkTimer = null; }
+            fireStart();
         };
+        utter.onend = doneChunk;
         utter.onerror = () => {
-            if (token !== activeSpeechToken) return;
-            callbacks.onEnd?.();
+            if (settled || token !== activeSpeechToken) return;
+            // If a selected online/Google voice fails, auto-retry once with device default voice!
+            if (voiceToUse && !isRetry) {
+                settled = true;
+                clearChunkTimers();
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+                setTimeout(() => speakChunk(chunkText, null, true), 120);
+                return;
+            }
+            doneChunk();
         };
-        window.speechSynthesis.speak(utter);
+
+        // Fallback if Google/Online voice silently hangs without firing onstart
+        if (voiceToUse && !isRetry) {
+            chunkTimer = setTimeout(() => {
+                if (!settled && !nativeStarted && token === activeSpeechToken) {
+                    settled = true;
+                    clearChunkTimers();
+                    try { window.speechSynthesis.cancel(); } catch (e) {}
+                    speakChunk(chunkText, null, true);
+                }
+            }, 1500);
+        }
+
+        // Safety watchdog: never let missing onend deadlock the microphone forever
+        watchdogTimer = setTimeout(doneChunk, Math.max(6000, chunkText.length * 145));
+
+        try {
+            window.speechSynthesis.speak(utter);
+            if (!startedOnce) fireStart();
+        } catch (e) {
+            if (voiceToUse && !isRetry) speakChunk(chunkText, null, true);
+            else doneChunk();
+        }
     };
-    speakNext();
+
+    speakChunk(chunks[0], preferredVoice, false);
 }
 
 function testHumanVoice() {

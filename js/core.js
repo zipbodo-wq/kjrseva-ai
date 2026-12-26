@@ -504,7 +504,7 @@ async function sendMessage(customPrompt = '') {
         }
         saveChatHistory();
         if (inCallMode) {
-            speakCallResponse("I encountered a connection notice. Please verify your free API key or use the offline simulator.");
+            speakCallResponse(`Error: ${err.message}. Kripya API key check karein ya Offline mode select karein.`);
         }
     } finally {
         isGenerating = false;
