@@ -473,6 +473,36 @@ function tryHandleVoiceCommand(spokenText) {
         openHelpdeskModal();
         return { handled: true, reply: 'कस्टमर सपोर्ट इनबॉक्स खोल दिया।' };
     }
+    // Part 2 Scholarship Desktop Helper: Close helper browser
+    if (/(portal|helper|browser).*(band|close|बंद)/i.test(s)) {
+        if (window.kjrDesktop && window.kjrDesktop.scholarship) {
+            schHelperCloseBrowser();
+            return { handled: true, reply: 'Scholarship helper browser band kar diya.' };
+        }
+        return { handled: true, reply: 'Browser helper sirf Windows Desktop EXE mein chalta hai.' };
+    }
+    // Part 2 Scholarship Desktop Helper: Fill verified visible fields
+    if (/(form\s*fill|fill\s*(?:the\s*)?form|form\s*bharo|fill\s*scholarship|auto\s*fill|फॉर्म\s*भरो|फॉर्म\s*फिल)/i.test(s)) {
+        if (inCallMode) endVoiceCallMode();
+        openScholarshipModal();
+        switchScholarshipTab('sheet');
+        if (window.kjrDesktop && window.kjrDesktop.scholarship) {
+            schHelperFillForm();
+            return { handled: true, reply: 'Verified fields fill kar raha hoon. OTP, CAPTCHA aur Final Submit aap khud check karke karein.' };
+        }
+        return { handled: true, reply: 'Browser security ki wajah se website version auto-fill nahi kar sakta. Copy Sheet khol diya hai. Auto-fill ke liye KJRSEVA AI Windows EXE app use karein.' };
+    }
+    // Part 2 Scholarship Desktop Helper: Open visible portal (user handles Login/OTP/CAPTCHA)
+    if (/(scholarship\s*portal|portal\s*kholo|open\s*portal|पोर्टल\s*खोलो|पोर्टल\s*खोल)/i.test(s)) {
+        if (inCallMode) endVoiceCallMode();
+        openScholarshipModal();
+        switchScholarshipTab('sheet');
+        schHelperOpenPortal();
+        if (window.kjrDesktop && window.kjrDesktop.scholarship) {
+            return { handled: true, reply: 'Scholarship portal khol raha hoon. Login, OTP aur CAPTCHA aap khud enter karein, phir bolein Form fill karo.' };
+        }
+        return { handled: true, reply: 'Scholarship portal naye tab mein khol diya hai. Auto-fill ke liye KJRSEVA AI Windows EXE app use karein.' };
+    }
     // Open Odisha Scholarship Studio
     if (/(scholarship|छात्रवृत्ति|skolarship)/i.test(s) && /(open|kholo|show|start|chalu|खोलो|खोल)/i.test(s)) {
         if (inCallMode) endVoiceCallMode();

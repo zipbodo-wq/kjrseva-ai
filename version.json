@@ -1,7 +1,7 @@
 {
-  "version": "4.2.2",
+  "version": "4.2.3",
   "releasedAt": "2026-12-26",
-  "notes": "Windows PC Audio Fix (v4.2.2): Auto-transliterates Hindi to Roman Hinglish & uses English voice (David/Zira/Mark) when no Hindi TTS voice is installed on Windows Chrome, plus live voice diagnostics.",
+  "notes": "Voice-to-Part-2 Scholarship Wiring (v4.2.3): Say 'Portal kholo', 'Form fill karo', or 'Portal band karo' to drive the visible Desktop EXE scholarship fill-helper hands-free (with honest web fallback).",
   "webUrl": "https://zipbodo-wq.github.io/kjrseva-ai/",
   "releasesUrl": "https://github.com/zipbodo-wq/kjrseva-ai/releases",
   "previousVersions": [
