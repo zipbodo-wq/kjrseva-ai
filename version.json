@@ -1,19 +1,24 @@
 {
-  "version": "3.1.0",
+  "version": "4.0.0",
   "releasedAt": "2026-12-26",
-  "notes": "Natural Hindi-default human voice engine (Swara/Google Hindi neural ranking + sentence chunking), real Hindi/Hinglish/English Voice Command Router, and full Mobile Optimization (100dvh, scrollable touch toolbar, full-sheet modals).",
+  "notes": "Modular v4.0.0 Architecture (clean css/ + 7 js/ modules, zero build step), faster maintenance & updates, full backward compatibility with all saved chats/memory/keys.",
   "webUrl": "https://zipbodo-wq.github.io/kjrseva-ai/",
   "releasesUrl": "https://github.com/zipbodo-wq/kjrseva-ai/releases",
   "previousVersions": [
     {
+      "version": "3.1.0",
+      "releasedAt": "2026-12-26",
+      "notes": "Hindi-default human voice, voice commands, mobile 100dvh optimization."
+    },
+    {
       "version": "3.0.0",
       "releasedAt": "2026-12-26",
-      "notes": "Auto-Update Notifier, v2.0->v3.0 archive, Backup/Restore."
+      "notes": "Live Auto-Update Notifier, v2.0->v3.0 archive, Backup/Restore."
     },
     {
       "version": "2.0.0",
       "releasedAt": "2026-12-25",
-      "notes": "Odisha Scholarship Studio (Part 1 & 2), Gemini Helium Brain, Auto Sub-Agents, Self-Check & PWA."
+      "notes": "Odisha Scholarship Studio (Part 1 & 2), Gemini Helium Brain, Auto Sub-Agents & PWA."
     }
   ]
 }

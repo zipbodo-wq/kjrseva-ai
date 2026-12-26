@@ -1,10 +1,18 @@
-const CACHE_NAME = 'kjrseva-ai-pwa-v3.1';
+const CACHE_NAME = 'kjrseva-ai-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './kjrseva-icon-192.png',
-  './kjrseva-icon-512.png'
+  './kjrseva-icon-512.png',
+  './css/app.css',
+  './js/core.js',
+  './js/vision-orb.js',
+  './js/subagents.js',
+  './js/brain.js',
+  './js/scholarship.js',
+  './js/voice.js',
+  './js/updater-pwa.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -29,7 +37,6 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Always bypass cache for live AI / search API calls
   if (url.origin !== self.location.origin) return;
   // ALWAYS fetch version.json fresh from network so update checks are never stale
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('version.json')) {
@@ -37,8 +44,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML so GitHub Pages updates arrive quickly; cache fallback for offline
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // Network-first for HTML/CSS/JS so GitHub Pages updates arrive immediately; cache fallback offline
+  if (req.mode === 'navigate' || /\.(html|css|js)$/i.test(url.pathname)) {
     event.respondWith(
       fetch(req)
         .then((res) => {
